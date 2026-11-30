@@ -50,7 +50,8 @@
   width: 100%;
 }
  
-.SignUp .formField input {
+.SignUp .formField input,
+.formField select {
   width: 100%;
   padding: 10px;
   font-size: 14px;
@@ -71,4 +72,22 @@
 .SignUp .button-primary:hover {
   background-color: #000000;
   color: white;
+}
+
+.SignUp .text-link {
+  color: #57068C;
+  font-size: 15px;
+  text-decoration: none;
+  padding-bottom: 10px;
+}
+
+.SignUp .text-link:hover {
+  text-decoration: underline;
+}
+
+.SignUp .auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 10px;
 }

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import './LogIn.css'
 
@@ -9,6 +9,13 @@ const LogIn = () => {
   const [error, setError] = useState('')
 
   const navigate = useNavigate()
+
+  // if the user is already logged in, skip the login page
+  useEffect(() => {
+    if (localStorage.getItem('token')) {
+      navigate('/')
+    }
+  }, [navigate])
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -21,7 +28,9 @@ const LogIn = () => {
         email,
         password,
     })
-      navigate("/")
+      localStorage.setItem('token', response.data.token)
+      localStorage.setItem('email', response.data.email)
+      navigate("/")   
     } catch (err) {
       setError(err.response?.data?.error ?? 'Login failed')
     }
@@ -37,7 +46,7 @@ const LogIn = () => {
             <br />
             <input
               id="email_field"
-              type="text"
+              type="email"
               placeholder="Email"
               value={email}
               onChange={e => setEmail(e.target.value)}

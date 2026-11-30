@@ -42,7 +42,7 @@ const requireLogin = passport.authenticate('jwt', { session: false })
 app.use('/', authenticationRouter())
 
 // Target GPA Validation + Calculation API
-app.post('/calculate-target-gpa', (req, res) => {
+app.post('/calculate-target-gpa', requireLogin, (req, res) => {
   let currentGPA = req.body.currentGPA
   let targetGPA = req.body.targetGPA
   let completedCredits = req.body.completedCredits
@@ -156,19 +156,40 @@ app.get('/api/departments', (req,res) => {
   res.status(200).json(departments)
 })
 
+app.get('/majors', async (req, res) => {
+  try {
+    const majors = await Major.find().sort({ _id: 1 }).exec() // in the order they were added
+    res.status(200).json({
+      majors: majors.map(major => major.name)
+    })
+  }
+  catch {
+    res.status(500).json({
+      error: 'Could not load majors'
+    })
+  }
+})
 
-// load the declaration mock data from its JSON file
-const declarationOptions = JSON.parse(
-  fs.readFileSync(path.join(__dirname, 'mock-data', 'declaration.json'), 'utf8')
-)
+
 // returns true if a value is missing or only spaces
 const isBlank = (value) => !value || String(value).trim() === ''
-// send the current major and the list of majors to the front end
-app.get('/declaration', (req, res) => {
-  res.status(200).json(declarationOptions)
+// send the logged-in user's current major and the list of majors to the front end
+app.get('/declaration', requireLogin, async (req, res) => {
+  try {
+    const majors = await Major.find().sort({ _id: 1 }).exec()
+    res.status(200).json({
+      currentMajor: req.user.major,
+      majors: majors.map(major => major.name)
+    })
+  } catch {
+    res.status(500).json({
+      error: 'Could not load majors'
+    })
+  }
 })
+
 // receive a declaration form and check it
-app.post('/declaration', (req, res) => {
+app.post('/declaration', requireLogin, async (req, res) => {
   const body = req.body ?? {}
   const { major } = body
   const missing = ['major', 'date', 'reason', 'signature'].filter(
@@ -181,10 +202,18 @@ app.post('/declaration', (req, res) => {
     })
     return
   }
-  if (!declarationOptions.majors.includes(major)) {
-    res.status(400).json({ error: 'Unknown major' })
+
+  // make sure the major is one of the majors in the database
+  try {
+    if (typeof major !== 'string' || !(await Major.exists({ name: major }))) {
+      res.status(400).json({ error: 'Unknown major' })
+      return
+    }
+  } catch {
+    res.status(500).json({ error: 'Could not check major' })
     return
   }
+
   // nothing is saved yet, so just confirm what was received
   res.status(201).json({
     message: 'Declaration received',
@@ -198,7 +227,7 @@ const loadRequirements = () => {
   return JSON.parse(data)
 }
 
-app.get('/degree-progress/gpa', (req, res) => {
+app.get('/degree-progress/gpa', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const summary = calculateAcademicSummary(requirements)
 
@@ -206,7 +235,7 @@ app.get('/degree-progress/gpa', (req, res) => {
 })
 
 // Calculate graduation credit requirements
-app.get('/degree/graduation', (req, res) => {
+app.get('/degree/graduation', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const graduation = calculateGraduationCheck(requirements)
 
@@ -225,7 +254,7 @@ app.get('/degree/graduation', (req, res) => {
 
 const studentFile = path.join(__dirname, 'mock-data', 'student.json')
 
-app.get('/student-information', (req, res) => {
+app.get('/student-information', requireLogin, (req, res) => {
   try {
     const data = fs.readFileSync(studentFile, 'utf8')
     const student = JSON.parse(data)
@@ -238,7 +267,7 @@ app.get('/student-information', (req, res) => {
   }
 })
 
-app.put('/student-information', (req, res) => {
+app.put('/student-information', requireLogin, (req, res) => {
   const data = req.body || {}
 
   const fields = [
@@ -306,7 +335,7 @@ app.put('/student-information', (req, res) => {
 })
 
 // send the degree requirements to the front end
-app.get('/degree/requirements', (req, res) => {
+app.get('/degree/requirements', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const result = calculateDegreeRequirements(requirements)
 
@@ -314,7 +343,7 @@ app.get('/degree/requirements', (req, res) => {
 })
 
 // send in-progress courses to the front end
-app.get('/degree/progress/courses', (req, res) => {
+app.get('/degree/progress/courses', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const courses = getInProgressCourses(requirements)
 
@@ -338,7 +367,7 @@ app.get('/api/courses', (req, res) => {
 })
 
 // calculate cumulative, major and minor GPAs from course grades and credits
-app.post('/gpa-overview/calculate', (req, res) => {
+app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
   const courses = req.body?.courses
 
   if (!Array.isArray(courses) || courses.length === 0) {
