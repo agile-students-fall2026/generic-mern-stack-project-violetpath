@@ -25,7 +25,7 @@ const UserSchema = new Schema({
   },
   middleName: {
     type: String,
-    default: '',
+    default: 'None',
   },
   lastName: {
     type: String,
