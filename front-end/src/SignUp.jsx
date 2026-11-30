@@ -29,8 +29,10 @@ const SignUp = () => {
         email,
         password,
         major,
-    })
-      navigate("/login")
+      })
+      localStorage.setItem('token', response.data.token)
+      localStorage.setItem('email', response.data.email)
+      navigate('/')
     } catch (err) {
       setError(err.response?.data?.error ?? 'Signup failed')
     }
