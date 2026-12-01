@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './CoursesSearch.css'
+import api from '../api'
 
 function CoursesSearch() {
   const [courses, setCourses] = useState([])
@@ -11,14 +12,8 @@ function CoursesSearch() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/courses')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load courses')
-        }
-        return response.json()
-      })
-      .then(data => setCourses(data))
+    api.get('/api/courses')
+      .then(response => setCourses(response.data))
       .catch(() => setError('Could not load courses'))
       .finally(() => setLoading(false))
   }, [])

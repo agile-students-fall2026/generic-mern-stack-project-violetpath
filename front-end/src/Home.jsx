@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import './Home.css';
+import api from '../api';
 
 const navItems = [
-  { label: 'Student Information', to: 'student-information' },
+  { label: 'Student Information', to: '/student-information' },
   { label: 'Courses', to: '/courses' },
   { label: 'Degree Progress', to: '/degree/progress' },
   { label: 'GPA', to: '/gpa/overview' },
@@ -18,26 +19,14 @@ function Home() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('http://localhost:3000/student-information')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load student information');
-        }
-        return response.json();
-      })
-      .then(data => setStudentData(data))
+    api.get('/student-information')
+      .then(response => setStudentData(response.data))
       .catch(() => setError('Could not load student information.'));
   }, []);
 
   useEffect(() => {
-    fetch('http://localhost:3000/degree-progress/gpa')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load GPA');
-        }
-        return response.json();
-      })
-      .then(data => setGpaData(data))
+    api.get('/degree-progress/gpa')
+      .then(response => setGpaData(response.data))
       .catch(() => setError('Could not load GPA data.'));
   }, []);
 
@@ -51,10 +40,10 @@ function Home() {
         <h1>Home</h1>
         <p className="home-subtitle">
           Welcome back,{' '}
-          {studentData
+          {studentData?.firstName
             ? `${studentData.firstName} ${studentData.lastName}`
-            : '—'}
-          . Major: {gpaData?.major ?? '—'}
+            : localStorage.getItem('email') ?? '—'}
+          . Major: {studentData?.major || '—'}
         </p>
         {error && <p>{error}</p>}
       </div>

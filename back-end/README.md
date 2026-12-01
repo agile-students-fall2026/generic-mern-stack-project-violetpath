@@ -25,7 +25,15 @@ cd generic-mern-stack-project-violetpath/back-end
 npm install
 ```
 
-3. Start the backend
+3. Create env file
+
+```
+MONGODB_URI=YOUR_MONGODB_URL
+JWT_SECRET=RANDOM_VALUE_WITH_LETTERS_AND_DIGITS
+JWT_EXP_DAYS=NUMBER_OF_DAYS_FOR_EXPIRATION
+```
+
+4. Start the backend
 
 ```bash
 npm start

@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import './DegreeRequirements.css';
 import { useEffect, useState } from 'react';
-
-const API_URL = 'http://localhost:3000';
+import api from '../api';
 
 function StatusBadge({ status }) {
   const labels = {
@@ -201,14 +200,8 @@ function DegreeRequirements() {
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/degree/requirements`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to load degree requirements');
-        }
-        return response.json();
-      })
-      .then((result) => setData(result))
+    api.get('/degree/requirements')
+      .then((response) => setData(response.data))
       .catch(() => setLoadError('Could not load degree requirements.'));
   }, []);
 

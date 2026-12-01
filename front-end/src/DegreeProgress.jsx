@@ -2,8 +2,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import './DegreeProgress.css'
-
-const API_URL = 'http://localhost:3000'
+import api from '../api'
 
 function DegreeProgress() {
   const [courses, setCourses] = useState([])
@@ -11,26 +10,14 @@ function DegreeProgress() {
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    fetch(`${API_URL}/degree/progress/courses`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to load courses')
-        }
-        return response.json()
-      })
-      .then((data) => setCourses(data.courses))
+    api.get('/degree/progress/courses')
+      .then((response) => setCourses(response.data.courses))
       .catch(() => setLoadError('Could not load courses.'))
   }, [])
 
   useEffect(() => {
-    fetch(`${API_URL}/degree-progress/gpa`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to load GPA data')
-        }
-        return response.json()
-      })
-      .then((data) => setGpaData(data))
+    api.get('/degree-progress/gpa')
+      .then((response) => setGpaData(response.data))
       .catch(() => setLoadError('Could not load GPA data.'))
   }, [])
 

@@ -4,6 +4,10 @@ import path from 'path'
 import cors from 'cors'
 import { fileURLToPath } from 'url'
 import fs from 'fs'
+import passport from 'passport' // middleware for authentication
+import jwtStrategy from './config/jwt-config.js' // import setup options for using JWT in passport
+import authenticationRouter from './routes/authentication-routes.js'
+import Major from './models/Major.js'
 import {
   calculateGPA,
   calculateAcademicSummary,
@@ -30,173 +34,15 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
-// function that returns accounts data with email and password
-const loadAccounts = () => {
-  const data = fs.readFileSync(path.join(__dirname, 'mock-data', 'accounts.json'), 'utf8')
-  return JSON.parse(data)
-}
+passport.use(jwtStrategy)
+app.use(passport.initialize())
 
-// Login API
-app.post('/login', (req, res) => {
-  let email = req.body.email
-  let password = req.body.password
+const requireLogin = passport.authenticate('jwt', { session: false })
 
-  if (!email || !password) {
-    res.status(400).json({
-      error: 'Missing email or password'
-    })
-    return
-  }
-
-  const account = loadAccounts().find(account => account.email === email)
-  if (!account || account.password !== password) {
-    res.status(401).json({ error: 'Invalid email or password' })
-    return
-  }
-
-  res.status(200).json({
-    message: 'Login Successful'
-  })
-})
-
-const loadMajors = () => {
-  const data = fs.readFileSync(path.join(__dirname, 'mock-data', 'declaration.json'), 'utf8')
-  return JSON.parse(data).majors
-}
-
-// Sign Up API
-app.post('/signup', (req, res) => {
-  let email = req.body.email
-  let password = req.body.password
-  let major = req.body.major
-
-  if (!email || !password || !major) {
-    res.status(400).json({
-      error: 'All fields are required'
-    })
-    return
-  }
-
-  const emails = loadAccounts().map(account => account.email)
-  if (emails.includes(email)) {
-    res.status(409).json({ error: 'An account already exists with this email address' })
-    return
-  }
-
-  if (!/^[A-Za-z0-9._%+-]+@nyu\.edu$/.test(email)) {
-    return res.status(400).json({
-        error: 'Your email should be a NYU email address',
-    });
-  }
-
-  if (password.length < 6) {
-    res.status(400).json({
-      error: 'Password must be at least 6 characters long.',
-    });
-    return
-  }
-
-  if (!/\d/.test(password)) {
-    res.status(400).json({
-      error: 'Password must contain at least one number',
-    });
-    return
-  }
-
-  if (!/[A-Z]/.test(password)) {
-    res.status(400).json({
-      error: 'Password must contain at least one upper case letter',
-    });
-    return
-  }
-
-  if (!/[a-z]/.test(password)) {
-    res.status(400).json({
-      error: 'Password must contain at least one lower case letter',
-    });
-    return
-  }
-
-  if (!/[^A-Za-z0-9]/.test(password)) {
-    res.status(400).json({
-      error: 'Password must contain at least one special character',
-    });
-    return
-  }
-
-  if (!loadMajors().includes(major)) {
-    res.status(400).json({ error: 'Unknown major' })
-    return
-  }
-
-  res.status(200).json({
-    message: 'Signup Successful'
-  })
-})
-
-// Forgot Password API
-app.post('/forgot-password', (req, res) => {
-  let email = req.body.email
-  let newPassword = req.body.newPassword
-
-  if (!email || !newPassword) {
-    res.status(400).json({
-      error: 'Missing email or password'
-    })
-    return
-  }
-
-  const emails = loadAccounts().map(account => account.email)
-
-  if (!emails.includes(email)) {
-    res.status(404).json({
-      error: 'Email not found'
-    })
-    return
-  }
-
-  if (newPassword.length < 6) {
-    res.status(400).json({
-      error: 'Password must be at least 6 characters long.',
-    });
-    return
-  }
-
-  if (!/\d/.test(newPassword)) {
-    res.status(400).json({
-      error: 'Password must contain at least one number',
-    });
-    return
-  }
-
-  if (!/[A-Z]/.test(newPassword)) {
-    res.status(400).json({
-      error: 'Password must contain at least one upper case letter',
-    });
-    return
-  }
-
-  if (!/[a-z]/.test(newPassword)) {
-    res.status(400).json({
-      error: 'Password must contain at least one lower case letter',
-    });
-    return
-  }
-
-  if (!/[^A-Za-z0-9]/.test(newPassword)) {
-    res.status(400).json({
-      error: 'Password must contain at least one special character',
-    });
-    return
-  }
-
-  res.status(200).json({
-    message: 'Password Reset Successful'
-  })
-})
+app.use('/', authenticationRouter())
 
 // Target GPA Validation + Calculation API
-app.post('/calculate-target-gpa', (req, res) => {
+app.post('/calculate-target-gpa', requireLogin, (req, res) => {
   let currentGPA = req.body.currentGPA
   let targetGPA = req.body.targetGPA
   let completedCredits = req.body.completedCredits
@@ -310,19 +156,40 @@ app.get('/api/departments', (req,res) => {
   res.status(200).json(departments)
 })
 
+app.get('/majors', async (req, res) => {
+  try {
+    const majors = await Major.find().sort({ _id: 1 }).exec() // in the order they were added
+    res.status(200).json({
+      majors: majors.map(major => major.name)
+    })
+  }
+  catch {
+    res.status(500).json({
+      error: 'Could not load majors'
+    })
+  }
+})
 
-// load the declaration mock data from its JSON file
-const declarationOptions = JSON.parse(
-  fs.readFileSync(path.join(__dirname, 'mock-data', 'declaration.json'), 'utf8')
-)
+
 // returns true if a value is missing or only spaces
 const isBlank = (value) => !value || String(value).trim() === ''
-// send the current major and the list of majors to the front end
-app.get('/declaration', (req, res) => {
-  res.status(200).json(declarationOptions)
+// send the logged-in user's current major and the list of majors to the front end
+app.get('/declaration', requireLogin, async (req, res) => {
+  try {
+    const majors = await Major.find().sort({ _id: 1 }).exec()
+    res.status(200).json({
+      currentMajor: req.user.major,
+      majors: majors.map(major => major.name)
+    })
+  } catch {
+    res.status(500).json({
+      error: 'Could not load majors'
+    })
+  }
 })
+
 // receive a declaration form and check it
-app.post('/declaration', (req, res) => {
+app.post('/declaration', requireLogin, async (req, res) => {
   const body = req.body ?? {}
   const { major } = body
   const missing = ['major', 'date', 'reason', 'signature'].filter(
@@ -335,10 +202,18 @@ app.post('/declaration', (req, res) => {
     })
     return
   }
-  if (!declarationOptions.majors.includes(major)) {
-    res.status(400).json({ error: 'Unknown major' })
+
+  // make sure the major is one of the majors in the database
+  try {
+    if (typeof major !== 'string' || !(await Major.exists({ name: major }))) {
+      res.status(400).json({ error: 'Unknown major' })
+      return
+    }
+  } catch {
+    res.status(500).json({ error: 'Could not check major' })
     return
   }
+
   // nothing is saved yet, so just confirm what was received
   res.status(201).json({
     message: 'Declaration received',
@@ -352,7 +227,7 @@ const loadRequirements = () => {
   return JSON.parse(data)
 }
 
-app.get('/degree-progress/gpa', (req, res) => {
+app.get('/degree-progress/gpa', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const summary = calculateAcademicSummary(requirements)
 
@@ -360,7 +235,7 @@ app.get('/degree-progress/gpa', (req, res) => {
 })
 
 // Calculate graduation credit requirements
-app.get('/degree/graduation', (req, res) => {
+app.get('/degree/graduation', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const graduation = calculateGraduationCheck(requirements)
 
@@ -379,7 +254,7 @@ app.get('/degree/graduation', (req, res) => {
 
 const studentFile = path.join(__dirname, 'mock-data', 'student.json')
 
-app.get('/student-information', (req, res) => {
+app.get('/student-information', requireLogin, (req, res) => {
   try {
     const data = fs.readFileSync(studentFile, 'utf8')
     const student = JSON.parse(data)
@@ -392,7 +267,7 @@ app.get('/student-information', (req, res) => {
   }
 })
 
-app.put('/student-information', (req, res) => {
+app.put('/student-information', requireLogin, (req, res) => {
   const data = req.body || {}
 
   const fields = [
@@ -460,7 +335,7 @@ app.put('/student-information', (req, res) => {
 })
 
 // send the degree requirements to the front end
-app.get('/degree/requirements', (req, res) => {
+app.get('/degree/requirements', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const result = calculateDegreeRequirements(requirements)
 
@@ -468,7 +343,7 @@ app.get('/degree/requirements', (req, res) => {
 })
 
 // send in-progress courses to the front end
-app.get('/degree/progress/courses', (req, res) => {
+app.get('/degree/progress/courses', requireLogin, (req, res) => {
   const requirements = loadRequirements()
   const courses = getInProgressCourses(requirements)
 
@@ -492,7 +367,7 @@ app.get('/api/courses', (req, res) => {
 })
 
 // calculate cumulative, major and minor GPAs from course grades and credits
-app.post('/gpa-overview/calculate', (req, res) => {
+app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
   const courses = req.body?.courses
 
   if (!Array.isArray(courses) || courses.length === 0) {

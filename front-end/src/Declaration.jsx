@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Declaration.css';
-const API_URL = 'http://localhost:3000';
+import api from '../api';
 
 function Declaration() {
   const [query, setQuery] = useState('');
@@ -18,11 +18,10 @@ function Declaration() {
 
   // Load the current major and major list from the back end
   useEffect(() => {
-    fetch(`${API_URL}/declaration`)
-      .then((response) => response.json())
-      .then((data) => {
-        setMajors(data.majors);
-        setCurrentMajor(data.currentMajor);
+    api.get('/declaration')
+      .then((response) => {
+        setMajors(response.data.majors);
+        setCurrentMajor(response.data.currentMajor);
       })
       .catch(() => {
         setSubmitError('Could not load majors. Please try again later.');
@@ -72,26 +71,16 @@ function Declaration() {
     setSubmitError('');
 
     try {
-      const response = await fetch(`${API_URL}/declaration`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          major: selectedMajor,
-          date,
-          reason,
-          signature,
-        }),
+      await api.post('/declaration', {
+        major: selectedMajor,
+        date,
+        reason,
+        signature,
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Submission failed.');
-      }
 
       setSubmitted(true);
     } catch (error) {
-      setSubmitError(error.message);
+      setSubmitError(error.response?.data?.error ?? 'Submission failed.');
     } finally {
       setSubmitting(false);
     }

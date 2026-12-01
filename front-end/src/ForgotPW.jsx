@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import axios from 'axios'
 import './ForgotPW.css'
+import api from '../api'
+import { logout } from '../auth'
  
 const ForgotPW = () => {
   const [email, setEmail] = useState('')
@@ -23,11 +24,11 @@ const ForgotPW = () => {
 
     try {
       // send the request to the server api to authenticate
-      const response = await axios.post(
-        'http://localhost:3000/forgot-password', {
+    await api.post('/forgot-password', {
         email,
         newPassword,
       })
+      logout() // the old token should not keep working after a password change
       navigate("/login")
     } catch (err) {
       setError(err.response?.data?.error ?? 'Reset Password failed')
@@ -42,7 +43,7 @@ const ForgotPW = () => {
           <div className="formField">
             <input
               id="email_field"
-              type="text"
+              type="email"
               placeholder="Current Email Address"
               value={email}
               onChange={e => setEmail(e.target.value)}

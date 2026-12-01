@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./FAQ.css";
-
+import api from "../api";
 
 function FAQ() { 
   const [openIndex, setOpenIndex] = useState(null);
@@ -19,13 +19,9 @@ function FAQ() {
   useEffect(() => {
     const getFaqs = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/faqs");
-          if (!response.ok) {
-            throw new Error("Failed to get FAQs");
-          }
-          const data = await response.json();
-          setFaqs(data);
-        } catch (error) {
+        const response = await api.get("/api/faqs");
+        setFaqs(response.data);
+      } catch (error) {
           console.log("Error getting FAQs:", error);
         }
     };

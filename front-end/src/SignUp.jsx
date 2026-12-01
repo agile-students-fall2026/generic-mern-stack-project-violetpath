@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import './SignUp.css'
 
@@ -9,8 +9,16 @@ const SignUp = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [major, setMajor] = useState('')
   const [error, setError] = useState('')
+  const [majors, setMajors] = useState([])
 
   const navigate = useNavigate()
+
+  // load the list of majors from the database
+  useEffect(() => {
+    axios.get('http://localhost:3000/majors')
+      .then(response => setMajors(response.data.majors))
+      .catch(() => setError('Could not load majors'))
+  }, [])
 
   const handleSubmit = async e => {
     e.preventDefault() // prevent the default browser form submission stuff
@@ -29,8 +37,10 @@ const SignUp = () => {
         email,
         password,
         major,
-    })
-      navigate("/login")
+      })
+      localStorage.setItem('token', response.data.token)
+      localStorage.setItem('email', response.data.email)
+      navigate('/student-information')
     } catch (err) {
       setError(err.response?.data?.error ?? 'Signup failed')
     }
@@ -44,7 +54,7 @@ const SignUp = () => {
           <div className="formField">
             <input
               id="email_field"
-              type="text"
+              type="email"
               placeholder="Email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -75,13 +85,16 @@ const SignUp = () => {
  
           <div className="formField">
             <br />
-            <input
+            <select
               id="major_field"
-              type="text"
-              placeholder="Current Major"
               value={major}
               onChange={e => setMajor(e.target.value)}
-            />
+            >
+              <option value="">Select your major</option>
+              {majors.map(m => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
           </div>
  
           {error && (
@@ -93,6 +106,9 @@ const SignUp = () => {
           <div>
             <button type="submit" className="button button-primary">Submit</button>
           </div>
+        </div>
+        <div className="auth-links">
+          <Link to="/login" className="text-link">Already have an account? Log In</Link>
         </div>
       </form>
     </main>

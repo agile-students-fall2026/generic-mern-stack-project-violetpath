@@ -1,34 +1,35 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './StudentInformation.css'
-const API_URL = 'http://localhost:3000'
+import api from '../api'
 
 const fields = [
     { label: 'First Name', key: 'firstName' },
-    { label: 'Middle Name', key: 'middleName' },
+    { label: 'Middle Name', key: 'middleName', placeholder: 'None if you have none' },
     { label: 'Last Name', key: 'lastName' },
-    { label: 'Student ID', key: 'studentId' },
-    { label: 'University ID', key: 'universityId' },
+    { label: 'Student ID', key: 'studentId', placeholder: 'e.g. ab1234' },
+    { label: 'University ID', key: 'universityId', placeholder: 'e.g. N12345678' },
     { label: 'Major', key: 'major' },
-    { label: 'Minor', key: 'minor' },
-    { label: 'Expected Graduation', key: 'expectedGraduation' }
+    { label: 'Minor', key: 'minor', placeholder: 'None if you have none' },
+    { label: 'Expected Graduation', key: 'expectedGraduation', placeholder: 'e.g. Spring 2028' }
   ]
 
 function StudentInformation() {
   const [student, setStudent] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [majors, setMajors] = useState([])
 
   useEffect(() => {
-      fetch(`${API_URL}/student-information`)
-          .then((response) => {
-              if (!response.ok) {
-                  throw new Error('Could not load student information.')
-              }
-              return response.json()
-          })
-          .then((data) => setStudent(data))
-          .catch((err) => setError(err.message))
+      api.get('/student-information')
+          .then((response) => setStudent(response.data))
+          .catch(() => setError('Could not load student information.'))
+  }, [])
+
+  useEffect(() => {
+    api.get('/majors')
+      .then((response) => setMajors(response.data.majors))
+      .catch(() => setError('Could not load majors.'))
   }, [])
 
   const handleChange = (e) => {
@@ -41,22 +42,12 @@ function StudentInformation() {
     setError('')
     setMessage('')
 
-    fetch(`${API_URL}/student-information`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(student)
-    })
+    api.put('/student-information', student)
       .then((response) => {
-        if (!response.ok) {
-          throw new Error('Could not save student information.')
-        }
-        return response.json()
-      })
-      .then((data) => {
-        setStudent(data.student)
+        setStudent(response.data.student)
         setMessage('Saved!')
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err.response?.data?.error ?? 'Could not save student information.'))
   }
 
   return (
@@ -70,8 +61,18 @@ function StudentInformation() {
         {student && fields.map(item => (
           <div className="student-info-field" key={item.key}>
             <label className="student-info-label" htmlFor={item.key}>{item.label}</label>
-            <input id={item.key} name={item.key} placeholder={item.label}
-              value={student[item.key] ?? ''} onChange={handleChange} />
+            {item.key === 'major' ? (
+              <select id={item.key} name={item.key}
+                value={student[item.key] ?? ''} onChange={handleChange}>
+                <option value="">Select your major</option>
+                {majors.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            ) : (
+              <input id={item.key} name={item.key} placeholder={item.placeholder ?? item.label}
+                value={student[item.key] ?? ''} onChange={handleChange} />
+            )}
           </div>
         ))}
 
