@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import './OverviewGPA.css';
+import api from '../api';
 
 function OverviewGPA() {
   const [gpaData, setGpaData] = useState(null);
@@ -10,27 +11,15 @@ function OverviewGPA() {
 
   // Get GPA data from the backend
   useEffect(() => {
-    fetch('http://localhost:3000/degree-progress/gpa')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load GPA');
-        }
-        return response.json();
-      })
-      .then(data => setGpaData(data))
+    api.get('/degree-progress/gpa')
+      .then(response => setGpaData(response.data))
       .catch(() => setError('Could not load GPA data.'));
   }, []);
 
   // Get course grades from the backend
   useEffect(() => {
-    fetch('http://localhost:3000/degree/requirements')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load requirements');
-        }
-        return response.json();
-      })
-      .then(data => setRequirements(data))
+    api.get('/degree/requirements')
+      .then(response => setRequirements(response.data))
       .catch(() => setError('Could not load course grades.'));
   }, []);
 

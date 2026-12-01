@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { useState, useEffect} from 'react'
 import './DepartmentContact.css'
+import api from '../api'
 
 function DepartmentContact () {
   const [departments, setDepartments] = useState([]);
@@ -13,25 +14,18 @@ function DepartmentContact () {
 
 
   useEffect(() => {
-    fetch('http://localhost:3000/student-information')    
-      .then((res) => res.json())
-      .then((data) => {
-        setMajor(data.major || '');
-        setMinor(data.minor || '');
+    api.get('/student-information')
+      .then((response) => {
+        setMajor(response.data.major || '');
+        setMinor(response.data.minor || '');
       })
       .catch((error) => console.log(error))
 
-    fetch('http://localhost:3000/api/departments')    
-      .then((res) => res.json())
-      .then((data) => setDepartments(data))
+    api.get('/api/departments')
+      .then((response) => setDepartments(response.data))
       .catch((error) => console.log(error))
   }, []);
-  
 
-
-  
-
-  
   const toggleForm = () => {
     setShowForm(!showForm);
   };

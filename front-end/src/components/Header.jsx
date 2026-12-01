@@ -1,4 +1,5 @@
 import {Link, useNavigate} from 'react-router-dom'
+import { logout } from '../../auth'
 import './Header.css'
 
 function Header() {
@@ -29,7 +30,7 @@ function Header() {
         <Link to="/" className="logo-info">Violet Path</Link>
       </div>
 
-      <button type="button" onClick={() => navigate("/login")} className="button">Log Out</button>
+      <button type="button" onClick={() => { logout(); navigate('/login') }} className="button">Log Out</button>
     </header>
   )
 }

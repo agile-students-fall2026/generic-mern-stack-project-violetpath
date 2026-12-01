@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import './GraduationCheck.css';
 import { useEffect, useState } from 'react';
-const API_URL = 'http://localhost:3000';
+import api from '../api';
 
 function percent(taken, required) {
   return Math.min(100, Math.round((taken / required) * 100));
@@ -43,9 +43,8 @@ function GraduationCheck() {
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/degree/graduation`)
-      .then((response) => response.json())
-      .then((result) => setData(result))
+    api.get('/degree/graduation')
+      .then((response) => setData(response.data))
       .catch(() => setLoadError('Could not load graduation check.'));
   }, []);
 
@@ -72,7 +71,7 @@ function GraduationCheck() {
         <div className="grad-intro">
           <h1 className="grad-title">Graduation Check</h1>
           <p className="grad-subtitle">
-            {term} - {major}, {minor} minor
+            {term || 'Expected graduation not set'} - {major}, {minor} minor
           </p>
         </div>
         

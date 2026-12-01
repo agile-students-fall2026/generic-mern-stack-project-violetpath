@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { isLoggedIn, logout } from '../auth'
 import axios from 'axios'
 import './LogIn.css'
 
@@ -12,8 +13,10 @@ const LogIn = () => {
 
   // if the user is already logged in, skip the login page
   useEffect(() => {
-    if (localStorage.getItem('token')) {
+    if (isLoggedIn()) {
       navigate('/')
+    } else {
+      logout() // clear an expired or broken token, if there is one
     }
   }, [navigate])
 

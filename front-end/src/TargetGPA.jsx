@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "./TargetGPA.css";
+import api from "../api";
 
 function TargetGPA() {
   const [gpaData, setGpaData] = useState(null);
@@ -11,15 +12,9 @@ function TargetGPA() {
 
   // Get GPA data from the backend
   useEffect(() => {
-    fetch("http://localhost:3000/degree-progress/gpa")
+    api.get("/degree-progress/gpa")
       .then(response => {
-        if (!response.ok) {
-          throw new Error("Failed to load GPA");
-        }
-        return response.json();
-      })
-      .then(data => {
-        setGpaData(data);
+        setGpaData(response.data);
       })
       .catch(() => setError("Could not load GPA data."));
   }, []);
@@ -39,28 +34,14 @@ function TargetGPA() {
       return;
     }
 
-    fetch("http://localhost:3000/calculate-target-gpa", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        currentGPA: Number(gpaData.cumulativeGPA),
-        targetGPA: Number(targetGPA),
-        completedCredits: Number(gpaData.gpaCredits),
-        futureCredits: Number(creditLeft)
-      })
+    api.post("/calculate-target-gpa", {
+      currentGPA: Number(gpaData.cumulativeGPA),
+      targetGPA: Number(targetGPA),
+      completedCredits: Number(gpaData.gpaCredits),
+      futureCredits: Number(creditLeft)
     })
-      .then(response => {
-        return response.json().then(data => {
-          if (!response.ok) {
-            throw new Error(data.error || "Calculation failed.");
-          }
-          return data;
-        });
-      })
-      .then(data => setResult(data))
-      .catch(error => setError(error.message));
+      .then(response => setResult(response.data))
+      .catch(error => setError(error.response?.data?.error ?? "Calculation failed."));
   };
 
   return (
