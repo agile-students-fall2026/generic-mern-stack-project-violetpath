@@ -10,11 +10,44 @@ function TargetGPA() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
 
-  // Get GPA data from the backend
+  // Get GPA data and saved target GPA from the backend
   useEffect(() => {
     api.get("/degree-progress/gpa")
       .then(response => {
-        setGpaData(response.data);
+        const data = response.data;
+        setGpaData(data);
+
+        api.get("/target-gpa")
+          .then(response => {
+            const target = response.data;
+
+            setTargetGPA(String(target.targetGPA));
+            setCreditLeft(String(target.futureCredits));
+
+            // Calculate required GPA using saved data
+            return api.post("/calculate-target-gpa", {
+              currentGPA: Number(data.cumulativeGPA),
+              targetGPA: Number(target.targetGPA),
+              completedCredits: Number(data.gpaCredits),
+              futureCredits: Number(target.futureCredits)
+            })
+              .then(response => setResult(response.data))
+              .catch(() => setError("Could not calculate required GPA."));
+          })
+          .catch(error => {
+            console.error(
+              "Target GPA API error:",
+              error.response?.status,
+              error.response?.data
+            );
+
+            if (error.response?.status !== 404) {
+              setError(
+                error.response?.data?.error ??
+                "Could not load saved target GPA data."
+              );
+            }
+          });
       })
       .catch(() => setError("Could not load GPA data."));
   }, []);
@@ -34,13 +67,23 @@ function TargetGPA() {
       return;
     }
 
+    
     api.post("/calculate-target-gpa", {
       currentGPA: Number(gpaData.cumulativeGPA),
       targetGPA: Number(targetGPA),
       completedCredits: Number(gpaData.gpaCredits),
       futureCredits: Number(creditLeft)
     })
-      .then(response => setResult(response.data))
+      .then(response => {
+        setResult(response.data);
+
+        // Save target GPA data to MongoDB
+        return api.put("/target-gpa", {
+          targetGPA: Number(targetGPA),
+          futureCredits: Number(creditLeft)
+        })
+          .catch(() => setError("Calculation succeeded, but target GPA could not be saved."));
+      })
       .catch(error => setError(error.response?.data?.error ?? "Calculation failed."));
   };
 

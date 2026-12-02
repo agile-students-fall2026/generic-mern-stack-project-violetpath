@@ -8,6 +8,7 @@ import passport from 'passport' // middleware for authentication
 import jwtStrategy from './config/jwt-config.js' // import setup options for using JWT in passport
 import authenticationRouter from './routes/authentication-routes.js'
 import Major from './models/Major.js'
+import TargetGPA from './models/TargetGPA.js'
 import {
   calculateGPA,
   calculateAcademicSummary,
@@ -40,6 +41,87 @@ app.use(passport.initialize())
 const requireLogin = passport.authenticate('jwt', { session: false })
 
 app.use('/', authenticationRouter())
+// get the student's saved target GPA data
+app.get('/target-gpa', requireLogin, async (req, res) => {
+  try {
+    const target = await TargetGPA.findOne({
+      userId: req.user._id,
+    }).exec()
+
+    if (!target) {
+      res.status(404).json({
+        error: 'Target GPA data not found',
+      })
+      return
+    }
+
+    res.status(200).json({
+      targetGPA: target.targetGPA,
+      futureCredits: target.futureCredits,
+    })
+  }
+  catch (err) {
+    console.error(`Error looking up target GPA: ${err}`)
+    res.status(500).json({
+      error: 'Error looking up target GPA in database',
+    })
+  }
+})
+
+// save or update the student's target GPA data
+app.put('/target-gpa', requireLogin, async (req, res) => {
+  const targetGPA = req.body.targetGPA
+  const futureCredits = req.body.futureCredits
+
+  // check whether the input values are valid
+  if (
+    typeof targetGPA !== 'number' ||
+    !Number.isFinite(targetGPA) ||
+    targetGPA < 0 ||
+    targetGPA > 4 ||
+    typeof futureCredits !== 'number' ||
+    !Number.isFinite(futureCredits) ||
+    futureCredits <= 0
+  ) {
+    res.status(400).json({
+      error: 'Invalid target GPA or future credits',
+    })
+    return
+  }
+
+  try {
+    // check whether target GPA data already exists
+    let target = await TargetGPA.findOne({
+      userId: req.user._id,
+    }).exec()
+
+    if (target) {
+      // update the existing target GPA data
+      target.targetGPA = targetGPA
+      target.futureCredits = futureCredits
+      await target.save()
+    }
+    else {
+      // create target GPA data for the student
+      target = await new TargetGPA({
+        userId: req.user._id,
+        targetGPA: targetGPA,
+        futureCredits: futureCredits,
+      }).save()
+    }
+
+    res.status(200).json({
+      targetGPA: target.targetGPA,
+      futureCredits: target.futureCredits,
+    })
+  }
+  catch (err) {
+    console.error(`Failed to save target GPA: ${err}`)
+    res.status(500).json({
+      error: 'Error saving target GPA to database',
+    })
+  }
+})
 
 // Target GPA Validation + Calculation API
 app.post('/calculate-target-gpa', requireLogin, (req, res) => {
