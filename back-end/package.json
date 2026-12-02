@@ -5,7 +5,7 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "test": "mocha",
+    "test": "mocha --exit --require test/setup.js",
     "coverage": "c8 mocha",
     "start": "node server.js",
     "dev": "nodemon server.js"
