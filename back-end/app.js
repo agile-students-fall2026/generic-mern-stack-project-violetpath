@@ -4,6 +4,7 @@ import path from 'path'
 import cors from 'cors'
 import { fileURLToPath } from 'url'
 import fs from 'fs'
+import FAQ from './models/FAQ.js'
 import passport from 'passport' // middleware for authentication
 import jwtStrategy from './config/jwt-config.js' // import setup options for using JWT in passport
 import authenticationRouter from './routes/authentication-routes.js'
