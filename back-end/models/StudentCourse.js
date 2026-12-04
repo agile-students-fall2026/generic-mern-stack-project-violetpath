@@ -14,6 +14,16 @@ const StudentCourseSchema = new Schema({
     required: true,
     trim: true,
   },
+  credits: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+  term: {
+    type: String,
+    required: true,
+    trim: true,
+  },
   status: {
     type: String,
     required: true,
