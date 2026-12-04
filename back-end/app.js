@@ -430,6 +430,7 @@ app.put('/student-information', requireLogin, async (req, res) => {
       error: 'Could not save student information'
     })
   }
+})
 
 // send the degree requirements to the front end
 app.get('/degree/requirements', requireLogin, (req, res) => {
