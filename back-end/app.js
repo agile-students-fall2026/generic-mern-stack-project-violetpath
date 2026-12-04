@@ -9,6 +9,7 @@ import passport from 'passport' // middleware for authentication
 import jwtStrategy from './config/jwt-config.js' // import setup options for using JWT in passport
 import authenticationRouter from './routes/authentication-routes.js'
 import Major from './models/Major.js'
+import Course from './models/Course.js'
 import TargetGPA from './models/TargetGPA.js'
 import {
   calculateGPA,
@@ -435,14 +436,21 @@ app.get('/degree/progress/courses', requireLogin, (req, res) => {
   })
 })
 
-app.get('/api/courses', (req, res) => {
+app.get('/api/courses', async (req, res) => {
   try {
-    const file = path.join(__dirname, 'mock-data', 'courses.json')
-    const data = fs.readFileSync(file, 'utf8')
-    const courses = JSON.parse(data)
+    const courses = await Course.find().sort({ _id: 1 }).exec()
 
-    res.status(200).json(courses)
-  } catch {
+    res.status(200).json(courses.map(course => ({
+      code: course.code,
+      name: course.name,
+      career: course.career,
+      school: course.school,
+      format: course.format,
+      description: course.description,
+      prerequisite: course.prerequisite,
+    })))
+  }
+  catch {
     res.status(500).json({
       error: 'Could not load course information'
     })
