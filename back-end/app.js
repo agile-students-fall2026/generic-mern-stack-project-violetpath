@@ -5,6 +5,7 @@ import cors from 'cors'
 import { fileURLToPath } from 'url'
 import fs from 'fs'
 import FAQ from './models/FAQ.js'
+import DepartmentContact from './models/DepartmentContact.js'
 import passport from 'passport' // middleware for authentication
 import jwtStrategy from './config/jwt-config.js' // import setup options for using JWT in passport
 import authenticationRouter from './routes/authentication-routes.js'
@@ -217,29 +218,38 @@ app.post('/calculate-target-gpa', requireLogin, (req, res) => {
   })
 })
 
-const loadFaqs = () => {
-  const data = fs.readFileSync (
-    path.join(__dirname,'mock-data', 'faqs.json'),'utf8'
-  );
-  return JSON.parse(data);
-}
 
 //implement search API
-app.get('/api/faqs', (req,res)=> {
-  const faqs = loadFaqs();
-  res.status(200).json(faqs);
-});
-const loadDepartments = () => {
-  const data = fs.readFileSync(
-    path.join(__dirname,'mock-data','departmentcontacts.json'), 'utf8'
-  )
-  return JSON.parse(data)
+app.get('/api/faqs', async(req,res)=> {
+  try {
+    const faqs = await FAQ.find().sort({ _id:1}).exec()
+    res.status(200).json(faqs.map(faq => ({
+      question: faq.question,
+      answer: faq.answer,
+})))
 }
-app.get('/api/departments', (req,res) => {
-  const departments = loadDepartments()
-  res.status(200).json(departments)
+catch {
+  res.status(500).json({
+    error: 'Could not load FAQ information'
+  })
+}
 })
+app.get('/api/departments', async (req,res) => {
+  try {
+    const departments = await DepartmentContact.find().sort({_id:1}).exec()
 
+    res.status(200).json(departments.map(department => ({
+      department:department.department,
+      website:department.website,
+      phone:department.phone,
+    })))
+  }
+  catch {
+    res.status(500).json({
+      error:'Could not load department contact information'
+    })
+  }
+})
 app.get('/majors', async (req, res) => {
   try {
     const majors = await Major.find().sort({ _id: 1 }).exec() // in the order they were added

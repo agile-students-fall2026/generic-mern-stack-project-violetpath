@@ -34,8 +34,8 @@ function DepartmentContact () {
     setShowForm(false)
   };
   const studentDepartments = departments.filter((department) => 
-    (major && department.name.toLowerCase() === major.toLowerCase()) ||
-    (minor && department.name.toLowerCase() === minor.toLowerCase()) 
+    (major && department.department.toLowerCase() === major.toLowerCase()) ||
+    (minor && department.department.toLowerCase() === minor.toLowerCase()) 
   );
 
 
@@ -49,11 +49,11 @@ function DepartmentContact () {
           <h2>Your Departments</h2>
 
             {studentDepartments.map((department) => (
-              <div className="contact-card" key={department.name}>
-                <h3>{department.name}</h3>
+              <div className="contact-card" key={department.department}>
+                <h3>{department.department}</h3>
               
                 <div className="contact-card-buttons">
-                  <a href={department.website} target="_blank" rel="noreferrer">
+                  <a href={`tel:${department.phone}`}>
                     Contact
                   </a>
                   <a href={department.website} target="_blank" rel="noreferrer">
