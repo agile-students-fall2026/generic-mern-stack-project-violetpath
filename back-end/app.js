@@ -346,22 +346,22 @@ app.get('/degree/graduation', requireLogin, (req, res) => {
   })
 })
 
-const studentFile = path.join(__dirname, 'mock-data', 'student.json')
-
 app.get('/student-information', requireLogin, (req, res) => {
-  try {
-    const data = fs.readFileSync(studentFile, 'utf8')
-    const student = JSON.parse(data)
+  const user = req.user
 
-    res.status(200).json(student)
-  } catch {
-    res.status(500).json({
-      error: 'Could not load student information'
-    })
-  }
+  res.status(200).json({
+    firstName: user.firstName,
+    middleName: user.middleName,
+    lastName: user.lastName,
+    studentId: user.studentId,
+    universityId: user.universityId,
+    major: user.major,
+    minor: user.minor,
+    expectedGraduation: user.expectedGraduation
+  })
 })
 
-app.put('/student-information', requireLogin, (req, res) => {
+app.put('/student-information', requireLogin, async (req, res) => {
   const data = req.body || {}
 
   const fields = [
@@ -383,10 +383,12 @@ app.put('/student-information', requireLogin, (req, res) => {
     }
   }
   // make sure the major is one of the majors in declaration.json
-  if (!declarationOptions.majors.includes(data.major.trim())) {
-    return res.status(400).json({
-      error: 'Unknown major'
-    })
+    try {
+    if (!(await Major.exists({ name: data.major.trim() }))) {
+      return res.status(400).json({ error: 'Unknown major' })
+    }
+  } catch {
+    return res.status(500).json({ error: 'Could not check major' })
   }
     // check the student ID: letters followed by exactly 4 numbers
   if (!/^[A-Za-z]+\d{4}$/.test(data.studentId.trim())) {
@@ -415,18 +417,19 @@ app.put('/student-information', requireLogin, (req, res) => {
   }
 
   try {
-    fs.writeFileSync(studentFile, JSON.stringify(student, null, 2) + '\n')
+    req.user.set(student)
+    await req.user.save()
 
     res.status(200).json({
       message: 'Student information saved',
       student: student
     })
-  } catch {
+  } catch (err) {
+    console.error(err)
     res.status(500).json({
       error: 'Could not save student information'
     })
   }
-})
 
 // send the degree requirements to the front end
 app.get('/degree/requirements', requireLogin, (req, res) => {
