@@ -1,11 +1,48 @@
 import * as chai from 'chai'
 import chaiHttp, { request } from 'chai-http'
 import app from '../app.js'
+import Course from '../models/Course.js'
 
 chai.use(chaiHttp)
 chai.should()
 
 describe('Course Search API', () => {
+  let fakeCourses
+  const realFind = Course.find
+
+  beforeEach(() => {
+    fakeCourses = [
+      {
+        code: 'CSCI-UA 101',
+        name: 'Introduction to Computer Science',
+        career: 'Undergraduate',
+        school: 'College of Arts and Science',
+        format: 'In-person',
+        description: 'Introduction to programming and computer science.',
+        prerequisite: 'None',
+      },
+      {
+        code: 'CSCI-UA 102',
+        name: 'Data Structures',
+        career: 'Undergraduate',
+        school: 'College of Arts and Science',
+        format: 'In-person',
+        description: 'Introduction to data structures and algorithms.',
+        prerequisite: 'CSCI-UA 101',
+      },
+    ]
+
+    // replace the database lookup with sample courses
+    Course.find = () => ({
+      sort: () => ({
+        exec: async () => fakeCourses
+      })
+    })
+  })
+
+  afterEach(() => {
+    Course.find = realFind
+  })
   it('should return HTTP 200', done => {
     request.execute(app)
       .get('/api/courses')
