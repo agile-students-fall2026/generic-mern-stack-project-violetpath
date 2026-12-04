@@ -424,7 +424,7 @@ app.put('/student-information', requireLogin, async (req, res) => {
       message: 'Student information saved',
       student: student
     })
-      } catch (err) {
+  } catch (err) {
     console.error(err)
     res.status(500).json({
       error: 'Could not save student information'
