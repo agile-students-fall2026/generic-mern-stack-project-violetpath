@@ -3,6 +3,7 @@ import {
   calculateGPA,
   getGradedCourses,
   calculateAcademicSummary,
+  calculateStudentGPASummary,
   calculateCredits,
   normalizeRequirements,
   calculateDegreeRequirements,
@@ -398,4 +399,92 @@ describe('Shared Academic Calculations', () => {
     expect(core.creditsLeft).to.equal(4)
     expect(core.completed).to.equal(false)
   })
+})
+
+describe('Student GPA Calculations', () => {
+
+  it('should calculate GPA for individual students', () => {
+    const studentA = [
+      { code: 'CS1', credits: 4, status: 'completed', grade: 'A' },
+      { code: 'CS2', credits: 4, status: 'completed', grade: 'B' }
+    ]
+
+    const studentB = [
+      { code: 'CS1', credits: 4, status: 'completed', grade: 'B' },
+      { code: 'CS2', credits: 4, status: 'completed', grade: 'B' }
+    ]
+
+    const resultA = calculateStudentGPASummary(studentA)
+    const resultB = calculateStudentGPASummary(studentB)
+
+    expect(resultA.cumulativeGPA).to.equal(3.5)
+    expect(resultB.cumulativeGPA).to.equal(3)
+  })
+
+  it('should calculate major and minor GPA', () => {
+    const courses = [
+      { code: 'CS1', credits: 4, status: 'completed', grade: 'A' },
+      { code: 'MATH1', credits: 4, status: 'completed', grade: 'B' },
+      { code: 'CORE1', credits: 4, status: 'completed', grade: 'C' }
+    ]
+
+    const result = calculateStudentGPASummary(
+      courses,
+      ['CS1'],
+      ['MATH1'],
+      ['CORE1']
+    )
+
+    expect(result.cumulativeGPA).to.equal(3)
+    expect(result.majorGPA).to.equal(4)
+    expect(result.minorGPA).to.equal(3)
+    expect(result.coreGPA).to.equal(2)
+    expect(result.creditsTaken).to.equal(12)
+  })
+
+  it('should not count shared courses twice', () => {
+    const courses = [
+      { code: 'MATH1', credits: 4, status: 'completed', grade: 'A' },
+      { code: 'MATH1', credits: 4, status: 'completed', grade: 'A' }
+    ]
+
+    const result = calculateStudentGPASummary(
+      courses,
+      ['MATH1'],
+      ['MATH1']
+    )
+
+    expect(result.majorGPA).to.equal(4)
+    expect(result.minorGPA).to.equal(4)
+    expect(result.cumulativeGPA).to.equal(4)
+    expect(result.creditsTaken).to.equal(4)
+    expect(result.gpaCredits).to.equal(4)
+  })
+
+  it('should exclude unfinished courses and handle failing grades', () => {
+    const courses = [
+      { code: 'CS1', credits: 4, status: 'completed', grade: 'A' },
+      { code: 'CS2', credits: 4, status: 'completed', grade: 'F' },
+      { code: 'CS3', credits: 4, status: 'in-progress', grade: null }
+    ]
+
+    const result = calculateStudentGPASummary(courses)
+
+    expect(result.cumulativeGPA).to.equal(2)
+    expect(result.creditsTaken).to.equal(4)
+    expect(result.gpaCredits).to.equal(8)
+    expect(result.creditsLeft).to.equal(124)
+  })
+
+  it('should handle students with no courses', () => {
+    const result = calculateStudentGPASummary([])
+
+    expect(result.cumulativeGPA).to.equal(null)
+    expect(result.majorGPA).to.equal(null)
+    expect(result.minorGPA).to.equal(null)
+    expect(result.creditsTaken).to.equal(0)
+    expect(result.gpaCredits).to.equal(0)
+    expect(result.creditsLeft).to.equal(128)
+  })
+
 })
