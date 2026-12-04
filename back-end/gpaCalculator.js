@@ -255,6 +255,53 @@ export function calculateAcademicSummary(requirements) {
   }
 }
 
+// Calculate GPA using student-specific course records
+export function calculateStudentGPASummary(
+  courses,
+  majorCodes = [],
+  minorCodes = [],
+  coreCodes = [],
+  generalCodes = []
+) {
+  const gradedCourses = getGradedCourses(courses)
+
+  const majorCourses = gradedCourses.filter(
+    course => majorCodes.includes(course.code)
+  )
+
+  const minorCourses = gradedCourses.filter(
+    course => minorCodes.includes(course.code)
+  )
+
+  const coreCourses = gradedCourses.filter(
+    course => coreCodes.includes(course.code)
+  )
+
+  const generalCourses = gradedCourses.filter(
+    course => generalCodes.includes(course.code)
+  )
+
+  const creditsTaken = calculateCredits(courses)
+
+  let gpaCredits = 0
+
+  for (const course of gradedCourses) {
+    gpaCredits += course.credits
+  }
+
+  return {
+    cumulativeGPA: calculateGPA(gradedCourses),
+    majorGPA: calculateGPA(majorCourses),
+    minorGPA: calculateGPA(minorCourses),
+    coreGPA: calculateGPA(coreCourses),
+    generalElectivesGPA: calculateGPA(generalCourses),
+    creditsTaken: creditsTaken,
+    creditsLeft: Math.max(0, requiredCredits - creditsTaken),
+    creditsRequired: requiredCredits,
+    gpaCredits: gpaCredits
+  }
+}
+
 // Get unique in-progress courses
 export function getInProgressCourses(requirements) {
   const data = normalizeRequirements(requirements)
