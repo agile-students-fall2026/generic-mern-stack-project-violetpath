@@ -12,7 +12,7 @@ const departmentContactSchema = new mongoose.Schema({
     },
     phone: {
         type:String,
-        required:true
+        default: ''
     }
 })
 

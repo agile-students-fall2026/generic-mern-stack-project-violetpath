@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import fs from 'fs'
-import FAQ from './models/DepartmentContacts.js'
+import DepartmentContact from './models/DepartmentContact.js'
 import {connectDB} from './db.js'
 
 dotenv.config({silent:true})

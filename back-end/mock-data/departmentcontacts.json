@@ -1,11 +1,11 @@
 [
     {
-        "name": "Computer Science",
+        "department": "Computer Science",
         "phone":"",
         "website": "http://cs.nyu.edu/"
     },
     {
-        "name": "Data Science",
+        "department": "Data Science",
         "phone":"",
         "website": "http://cds.nyu.edu/"
     }
