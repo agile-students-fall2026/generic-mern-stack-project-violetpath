@@ -12,9 +12,12 @@ import authenticationRouter from './routes/authentication-routes.js'
 import Major from './models/Major.js'
 import Course from './models/Course.js'
 import TargetGPA from './models/TargetGPA.js'
+import StudentCourse from './models/StudentCourse.js'
+import DegreeRequirement from './models/DegreeRequirement.js'
 import {
   calculateGPA,
   calculateAcademicSummary,
+  calculateStudentGPASummary,
   calculateDegreeRequirements,
   getInProgressCourses,
   calculateGraduationCheck
@@ -321,11 +324,73 @@ const loadRequirements = () => {
   return JSON.parse(data)
 }
 
-app.get('/degree-progress/gpa', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
-  const summary = calculateAcademicSummary(requirements)
+app.get('/degree-progress/gpa', requireLogin, async (req, res) => {
+  try {
+    const studentCourses = await StudentCourse.find({
+      userId: req.user._id,
+    }).exec()
 
-  res.status(200).json(summary)
+    const courses = studentCourses.map(course => ({
+      code: course.courseCode,
+      credits: course.credits,
+      status: course.status,
+      grade: course.grade,
+    }))
+
+    const major = req.user.major
+    const minor = req.user.minor
+
+    const majorRequirement = await DegreeRequirement.findOne({
+      program: 'major',
+      name: major,
+    }).exec()
+
+    let minorRequirement = null
+
+    if (minor && minor !== 'None') {
+      minorRequirement = await DegreeRequirement.findOne({
+        program: 'minor',
+        name: minor,
+      }).exec()
+    }
+
+    const majorCodes = []
+    const minorCodes = []
+
+    if (majorRequirement) {
+      for (const group of majorRequirement.groups) {
+        for (const course of group.courses) {
+          majorCodes.push(course.code)
+        }
+      }
+    }
+
+    if (minorRequirement) {
+      for (const group of minorRequirement.groups) {
+        for (const course of group.courses) {
+          minorCodes.push(course.code)
+        }
+      }
+    }
+
+    const summary = calculateStudentGPASummary(
+      courses,
+      majorCodes,
+      minorCodes
+    )
+
+    res.status(200).json({
+      ...summary,
+      major: major,
+      minors: minor && minor !== 'None' ? [minor] : [],
+    })
+  }
+  catch (err) {
+    console.error(`Error looking up student GPA: ${err}`)
+    res.status(500).json({
+      error: 'Error looking up student GPA in database',
+    })
+  }
 })
 
 // Calculate graduation credit requirements
