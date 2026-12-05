@@ -33,12 +33,24 @@ function DepartmentContact () {
     event.preventDefault()
     setShowForm(false)
   };
-  const studentDepartments = departments.filter((department) => 
-    (major && department.department.toLowerCase() === major.toLowerCase()) ||
-    (minor && department.department.toLowerCase() === minor.toLowerCase()) 
-  );
+  console.log('Departments:', departments)
+  console.log('Major:', major)
+  console.log('Minor:', minor)
+  const studentDepartments = departments.filter((department) => {
+    const departmentName = department.department.toLowerCase();
+    const studentMajor = major.toLowerCase();
+    const studentMinor = minor.toLowerCase();
+    if (studentMajor == 'computer and data science'){
+      if(departmentName == 'computer science' ||
+         departmentName == 'data science'){
+         return true;
+        
+        }
+    }
+    return departmentName === studentMajor ||
+           departmentName === studentMinor;
 
-
+  });
   return (
     <div className="contact-page">
       <div className="contact-main">
