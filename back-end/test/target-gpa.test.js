@@ -2,207 +2,124 @@ import * as chai from 'chai'
 import chaiHttp, { request } from 'chai-http'
 import app from '../app.js'
 import User from '../models/User.js'
+import StudentCourse from '../models/StudentCourse.js'
 
 chai.use(chaiHttp)
-chai.should()
+const expect = chai.expect
 
 describe('POST /calculate-target-gpa', () => {
-  let fakeUser
+  let user
   let token
+  let courses
+
   const realFindOne = User.findOne
+  const realFind = StudentCourse.find
 
   beforeEach(() => {
-    fakeUser = new User({
+    user = new User({
       email: 'student@nyu.edu',
       password: 'testpassword',
       major: 'Computer Science',
     })
 
-    token = fakeUser.generateJWT()
+    token = user.generateJWT()
+    courses = [
+      { courseCode: 'CSCI-UA 101', credits: 4, status: 'completed', grade: 'A' },
+      { courseCode: 'CSCI-UA 102', credits: 4, status: 'completed', grade: 'B' },
+      { courseCode: 'MATH-UA 102', credits: 4, status: 'completed', grade: 'A-' },
+      { courseCode: 'CSCI-UA 310', credits: 4, status: 'in-progress', grade: null },
+    ]
 
-    // replace the database lookup with a fake user
     User.findOne = query => ({
-      exec: async () => (
-        String(query._id) === String(fakeUser._id)
-          ? fakeUser
-          : null
-      ),
+      exec: async () => String(query._id) === String(user._id) ? user : null
+    })
+
+    StudentCourse.find = query => ({
+      exec: async () => {
+        expect(String(query.userId)).to.equal(String(user._id))
+        return courses
+      }
     })
   })
 
   afterEach(() => {
     User.findOne = realFindOne
+    StudentCourse.find = realFind
   })
 
-  it('should calculate the required GPA correctly', done => {
-    request.execute(app)
+  function calculate(data) {
+    return request.execute(app)
       .post('/calculate-target-gpa')
       .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.5,
-        targetGPA: 3.7,
-        completedCredits: 60,
-        futureCredits: 30
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(200)
-          res.body.should.be.a('object')
-          res.body.should.have.property('requiredGPA', 4.1)
-          res.body.should.have.property('achievable', false)
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+      .send(data)
+  }
+
+  it('should calculate target GPA using student course records', async () => {
+    const res = await calculate({ targetGPA: 3.64, futureCredits: 40 })
+
+    expect(res).to.have.status(200)
+    expect(res.body.requiredGPA).to.equal(3.67)
+    expect(res.body.achievable).to.equal(true)
+    expect(res.body.numA).to.equal(0)
+    expect(res.body.numAMinus).to.equal(10)
   })
 
-  it('should return true for an achievable target GPA', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.0,
-        targetGPA: 3.5,
-        completedCredits: 60,
-        futureCredits: 60
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(200)
-          res.body.should.have.property('requiredGPA', 4)
-          res.body.should.have.property('achievable', true)
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+  it('should ignore GPA and credits sent by the client', async () => {
+    const res = await calculate({
+      currentGPA: 4,
+      completedCredits: 100,
+      targetGPA: 3.64,
+      futureCredits: 40
+    })
+
+    expect(res).to.have.status(200)
+    expect(res.body.requiredGPA).to.equal(3.67)
   })
 
-  it('should return 400 when a required field is missing', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.5,
-        targetGPA: 3.7,
-        completedCredits: 60
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(400)
-          res.body.should.have.property('error')
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+  it('should identify an unachievable target GPA', async () => {
+    const res = await calculate({ targetGPA: 4, futureCredits: 12 })
+
+    expect(res).to.have.status(200)
+    expect(res.body.achievable).to.equal(false)
   })
 
-  it('should return 400 when GPA is greater than 4', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 4.5,
-        targetGPA: 3.7,
-        completedCredits: 60,
-        futureCredits: 30
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(400)
-          res.body.should.have.property('error')
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+  it('should reject invalid inputs', async () => {
+    for (const data of [
+      { targetGPA: 3.7 },
+      { targetGPA: 4.5, futureCredits: 12 },
+      { targetGPA: 'hello', futureCredits: 12 },
+      { targetGPA: 3.7, futureCredits: 0 },
+      { targetGPA: 3.7, futureCredits: -4 },
+    ]) {
+      const res = await calculate(data)
+      expect(res).to.have.status(400)
+    }
   })
 
-  it('should return 400 for a non-numeric GPA', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 'hello',
-        targetGPA: 3.7,
-        completedCredits: 60,
-        futureCredits: 30
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(400)
-          res.body.should.have.property('error')
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+  it('should handle students with no courses', async () => {
+    courses = []
+
+    const res = await calculate({ targetGPA: 3.7, futureCredits: 16 })
+
+    expect(res).to.have.status(200)
+    expect(res.body.requiredGPA).to.equal(3.7)
   })
 
-  it('should return 400 when future credits are zero', done => {
-    request.execute(app)
+  it('should reject unauthenticated requests', async () => {
+    const res = await request.execute(app)
       .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.5,
-        targetGPA: 3.7,
-        completedCredits: 60,
-        futureCredits: 0
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(400)
-          res.body.should.have.property('error')
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+      .send({ targetGPA: 3.7, futureCredits: 16 })
+
+    expect(res).to.have.status(401)
   })
 
-  it('should return 400 for negative credits', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.5,
-        targetGPA: 3.7,
-        completedCredits: -10,
-        futureCredits: 30
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(400)
-          res.body.should.have.property('error')
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
-  })
-
-  it('should calculate the number of A and A- grades needed', done => {
-    request.execute(app)
-      .post('/calculate-target-gpa')
-      .set('Authorization', `jwt ${token}`)
-      .send({
-        currentGPA: 3.5,
-        targetGPA: 3.6,
-        completedCredits: 32,
-        futureCredits: 16
-      })
-      .end((err, res) => {
-        try {
-          res.should.have.status(200)
-          res.body.should.have.property('requiredGPA', 3.8)
-          res.body.should.have.property('numA', 2)
-          res.body.should.have.property('numAMinus', 2)
-          done()
-        } catch (error) {
-          done(error)
-        }
-      })
+  it('should handle database errors', async () => {
+    StudentCourse.find = () => ({
+      exec: async () => {
+        throw new Error('Database error')
+      }
+    })
+    const res = await calculate({ targetGPA: 3.7, futureCredits: 16 })
+    expect(res).to.have.status(500)
   })
 })

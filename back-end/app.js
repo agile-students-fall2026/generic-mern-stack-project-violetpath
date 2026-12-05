@@ -129,18 +129,14 @@ app.put('/target-gpa', requireLogin, async (req, res) => {
   }
 })
 
-// Target GPA Validation + Calculation API
-app.post('/calculate-target-gpa', requireLogin, (req, res) => {
-  let currentGPA = req.body.currentGPA
-  let targetGPA = req.body.targetGPA
-  let completedCredits = req.body.completedCredits
-  let futureCredits = req.body.futureCredits
+ // Target GPA Validation + Calculation API
+app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
+  const targetGPA = req.body.targetGPA
+  const futureCredits = req.body.futureCredits
 
   // Check for missing inputs
   if (
-    currentGPA === undefined ||
     targetGPA === undefined ||
-    completedCredits === undefined ||
     futureCredits === undefined
   ) {
     return res.status(400).json({
@@ -150,13 +146,9 @@ app.post('/calculate-target-gpa', requireLogin, (req, res) => {
 
   // Check that all inputs are valid numbers
   if (
-    typeof currentGPA !== 'number' ||
     typeof targetGPA !== 'number' ||
-    typeof completedCredits !== 'number' ||
     typeof futureCredits !== 'number' ||
-    !Number.isFinite(currentGPA) ||
     !Number.isFinite(targetGPA) ||
-    !Number.isFinite(completedCredits) ||
     !Number.isFinite(futureCredits)
   ) {
     return res.status(400).json({
@@ -165,61 +157,93 @@ app.post('/calculate-target-gpa', requireLogin, (req, res) => {
   }
 
   // Validate GPA range
-  if (
-    currentGPA < 0 || currentGPA > 4 ||
-    targetGPA < 0 || targetGPA > 4
-  ) {
+  if (targetGPA < 0 || targetGPA > 4) {
     return res.status(400).json({
       error: 'GPA must be between 0 and 4'
     })
   }
 
-  // Validate credit values
-  if (completedCredits < 0 || futureCredits <= 0) {
+  // Validate future credits
+  if (futureCredits < 1) {
     return res.status(400).json({
-      error: 'Completed credits must be non-negative and future credits must be greater than zero'
+      error: 'Future credits must be at least one'
     })
   }
 
-  // Calculate required GPA
-  const totalCredits = completedCredits + futureCredits
+  try {
+    // Get course records for the logged-in student
+    const studentCourses = await StudentCourse.find({
+      userId: req.user._id,
+    }).exec()
 
-  const requiredGPA = (targetGPA * totalCredits -
-    currentGPA * completedCredits) / futureCredits
+    const courses = studentCourses.map(course => ({
+      code: course.courseCode,
+      credits: course.credits,
+      status: course.status,
+      grade: course.grade,
+    }))
 
-  if (!Number.isFinite(requiredGPA)) {
-    return res.status(400).json({
-      error: 'Invalid credit values'
+    // Calculate current GPA and GPA credits from MongoDB
+    const summary = calculateStudentGPASummary(courses)
+
+    const currentGPA = summary.cumulativeGPA ?? 0
+    const completedCredits = summary.gpaCredits
+
+    // Calculate required GPA
+    const totalCredits = completedCredits + futureCredits
+
+    const requiredGPA = (
+      targetGPA * totalCredits -
+      currentGPA * completedCredits
+    ) / futureCredits
+
+    if (!Number.isFinite(requiredGPA)) {
+      return res.status(400).json({
+        error: 'Invalid credit values'
+      })
+    }
+
+    const achievable = requiredGPA <= 4 + 1e-9
+
+    // Calculate how many A and A- grades are needed
+    const numCourses = futureCredits / 4
+
+    let numA = null
+    let numAMinus = null
+
+    if (achievable && Number.isInteger(numCourses)) {
+      numA = Math.ceil(
+        ((requiredGPA - 3.667) * numCourses) /
+        (4 - 3.667) - 1e-9
+      )
+
+      if (numA < 0) {
+        numA = 0
+      }
+
+      if (numA > numCourses) {
+        numA = numCourses
+      }
+
+      numAMinus = numCourses - numA
+    }
+
+    return res.status(200).json({
+      requiredGPA: Number(Math.max(0, requiredGPA).toFixed(2)),
+      achievable: achievable,
+      numA: numA,
+      numAMinus: numAMinus
     })
   }
+  catch (err) {
+    console.error(`Error calculating target GPA: ${err}`)
 
-  const achievable = requiredGPA <= 4 + 1e-9
-  //Calculate how many A and A- grades are needed
-  const numCourses = futureCredits / 4
-
-  let numA = null
-  let numAMinus = null 
-
-  if (achievable && Number.isInteger(numCourses)) {
-    numA = Math.ceil(
-      ((requiredGPA - 3.667) * numCourses) / (4 -3.667) -1e-9
-    )
-   if (numA < 0) {
-    numA = 0
-   }
-   if (numA > numCourses) {
-    numA = numCourses
-   }
-   numAMinus = numCourses - numA
+    return res.status(500).json({
+      error: 'Error calculating target GPA from database'
+    })
   }
-
-  return res.status(200).json({
-    requiredGPA: Number(Math.max(0, requiredGPA).toFixed(2)),
-    achievable: achievable,
-    numA: numA,
-    numAMinus:numAMinus
-  })
 })
+
 
 
 //implement search API
