@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import './ForgotPW.css'
+import './ChangePassword.css'
 import api from '../api'
 import { logout } from '../auth'
  
-const ForgotPW = () => {
-  const [email, setEmail] = useState('')
+const ChangePassword = () => {
+  const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [error, setError] = useState('')
@@ -16,6 +16,11 @@ const ForgotPW = () => {
     e.preventDefault() // prevent the default browser form submission stuff
     setError('')
 
+    if (currentPassword == "") {
+      setError('Please enter the current password')
+      return
+    }
+
     // check that the two new passwords are the same
     if (newPassword !== confirmNewPassword) {
       setError('Passwords do not match')
@@ -24,8 +29,8 @@ const ForgotPW = () => {
 
     try {
       // send the request to the server api to authenticate
-    await api.post('/forgot-password', {
-        email,
+    await api.post('/change-password', {
+        currentPassword,
         newPassword,
       })
       logout() // the old token should not keep working after a password change
@@ -36,17 +41,17 @@ const ForgotPW = () => {
   }
 
   return (
-    <main className="ForgotPW">
+    <main className="ChangePassword">
       <form onSubmit={handleSubmit}>
         <h2>Reset Password</h2>
         <div className="frame">
           <div className="formField">
             <input
-              id="email_field"
-              type="email"
-              placeholder="Current Email Address"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
+              id="current_password_field"
+              type="password"
+              placeholder="Current Password"
+              value={currentPassword}
+              onChange={e => setCurrentPassword(e.target.value)}
             />
           </div>
  
@@ -87,4 +92,4 @@ const ForgotPW = () => {
   )
 }
  
-export default ForgotPW
+export default ChangePassword

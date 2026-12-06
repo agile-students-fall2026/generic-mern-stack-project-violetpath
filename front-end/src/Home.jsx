@@ -4,6 +4,7 @@ import './Home.css';
 import api from '../api';
 
 const navItems = [
+  { label: 'Change Password', to: '/change-password' },
   { label: 'Student Information', to: '/student-information' },
   { label: 'Courses', to: '/courses' },
   { label: 'Degree Progress', to: '/degree/progress' },

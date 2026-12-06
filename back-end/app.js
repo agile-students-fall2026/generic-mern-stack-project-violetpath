@@ -46,7 +46,7 @@ app.use(passport.initialize())
 
 const requireLogin = passport.authenticate('jwt', { session: false })
 
-app.use('/', authenticationRouter())
+app.use('/', authenticationRouter(requireLogin))
 // get the student's saved target GPA data
 app.get('/target-gpa', requireLogin, async (req, res) => {
   try {

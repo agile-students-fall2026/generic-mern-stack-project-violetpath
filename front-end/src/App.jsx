@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Home from './Home';
 import LogIn from './LogIn'
 import SignUp from './SignUp'
-import ForgotPW from './ForgotPW'
+import ChangePassword from './ChangePassword'
 import TargetGPA from './TargetGPA'
 import OverviewGPA from './OverviewGPA'
 import CourseEntryForm from './CourseEntryForm'
@@ -29,11 +29,10 @@ const App = () => {
           <Route path="/signup" element={<SignUp />} />
         </Route>
 
-        {/* anyone can use it */}
-        <Route path="/forgot-password" element={<ForgotPW />} />
         {/* only for logged-in users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Home />} />
+          <Route path="/change-password" element={<ChangePassword />} />
           <Route path="/gpa/overview" element={<OverviewGPA />} />
           <Route path="/gpa/target" element={<TargetGPA />} />
           <Route path="/courses/add" element={<CourseEntryForm />} />
