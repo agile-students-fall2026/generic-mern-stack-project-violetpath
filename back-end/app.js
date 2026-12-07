@@ -18,6 +18,8 @@ import {
   getInProgressCourses,
   calculateGraduationCheck
 } from './gpaCalculator.js'
+import { loadRequirementsForUser } from './requirementsFromDB.js'
+import Student from './models/Student.js'
 
 const app = express() // instantiate an Express object
 const __filename = fileURLToPath(import.meta.url)
@@ -311,39 +313,56 @@ const loadRequirements = () => {
   return JSON.parse(data)
 }
 
-app.get('/degree-progress/gpa', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
-  const summary = calculateAcademicSummary(requirements)
-
-  res.status(200).json(summary)
-})
-
-// Calculate graduation credit requirements
-app.get('/degree/graduation', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
-  const graduation = calculateGraduationCheck(requirements)
-
-  const student = JSON.parse(
-    fs.readFileSync(
-      path.join(__dirname, 'mock-data', 'student.json'),
-      'utf8'
-    )
-  )
-
-  res.status(200).json({
-    ...graduation,
-    term: student.expectedGraduation
-  })
-})
-
-const studentFile = path.join(__dirname, 'mock-data', 'student.json')
-
-app.get('/student-information', requireLogin, (req, res) => {
+app.get('/degree-progress/gpa', requireLogin, async (req, res) => {
   try {
-    const data = fs.readFileSync(studentFile, 'utf8')
-    const student = JSON.parse(data)
+    const requirements = await loadRequirementsForUser(req.user._id)
+    if (!requirements) {
+      return res.status(404).json({ error: 'Degree progress not found' })
+    }
+    res.status(200).json(calculateAcademicSummary(requirements))
+  } catch {
+    res.status(500).json({ error: 'Could not load GPA summary' })
+  }
+})
 
-    res.status(200).json(student)
+app.get('/degree/graduation', requireLogin, async (req, res) => {
+  try {
+    const requirements = await loadRequirementsForUser(req.user._id)
+    const student = await Student.findOne({ userId: req.user._id }).exec()
+    if (!requirements || !student) {
+      return res.status(404).json({ error: 'Graduation data not found' })
+    }
+    const graduation = calculateGraduationCheck(requirements)
+    res.status(200).json({
+      ...graduation,
+      term: student.expectedGraduation
+    })
+  } catch {
+    res.status(500).json({ error: 'Could not load graduation check' })
+  }
+})
+
+
+app.get('/student-information', requireLogin, async (req, res) => {
+  try {
+    const student = await Student.findOne({ userId: req.user._id }).exec()
+
+    if (!student) {
+      return res.status(404).json({
+        error: 'Student information not found'
+      })
+    }
+
+    res.status(200).json({
+      firstName: student.firstName,
+      middleName: student.middleName,
+      lastName: student.lastName,
+      studentId: student.studentId,
+      universityId: student.universityId,
+      major: student.major,
+      minor: student.minor,
+      expectedGraduation: student.expectedGraduation
+    })
   } catch {
     res.status(500).json({
       error: 'Could not load student information'
@@ -351,7 +370,7 @@ app.get('/student-information', requireLogin, (req, res) => {
   }
 })
 
-app.put('/student-information', requireLogin, (req, res) => {
+app.put('/student-information', requireLogin, async (req, res) => {
   const data = req.body || {}
 
   const fields = [
@@ -372,10 +391,16 @@ app.put('/student-information', requireLogin, (req, res) => {
       })
     }
   }
-  // make sure the major is one of the majors in declaration.json
-  if (!declarationOptions.majors.includes(data.major.trim())) {
-    return res.status(400).json({
-      error: 'Unknown major'
+  // make sure the major exists in the Major collection in the database
+  try {
+    if (!(await Major.exists({ name: data.major.trim() }))) {
+      return res.status(400).json({
+        error: 'Unknown major'
+      })
+    }
+  } catch {
+    return res.status(500).json({
+      error: 'Could not check major'
     })
   }
     // check the student ID: letters followed by exactly 4 numbers
@@ -404,8 +429,13 @@ app.put('/student-information', requireLogin, (req, res) => {
     student[field] = data[field].trim()
   }
 
-  try {
-    fs.writeFileSync(studentFile, JSON.stringify(student, null, 2) + '\n')
+    try {
+    // save the student's information to the database, one record per user
+    await Student.findOneAndUpdate(
+      { userId: req.user._id },
+      { ...student, userId: req.user._id },
+      { upsert: true, runValidators: true }
+    ).exec()
 
     res.status(200).json({
       message: 'Student information saved',
@@ -418,22 +448,30 @@ app.put('/student-information', requireLogin, (req, res) => {
   }
 })
 
-// send the degree requirements to the front end
-app.get('/degree/requirements', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
-  const result = calculateDegreeRequirements(requirements)
-
-  res.status(200).json(result)
+app.get('/degree/requirements', requireLogin, async (req, res) => {
+  try {
+    const requirements = await loadRequirementsForUser(req.user._id)
+    if (!requirements) {
+      return res.status(404).json({ error: 'Degree requirements not found' })
+    }
+    res.status(200).json(calculateDegreeRequirements(requirements))
+  } catch {
+    res.status(500).json({ error: 'Could not load degree requirements' })
+  }
 })
 
-// send in-progress courses to the front end
-app.get('/degree/progress/courses', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
-  const courses = getInProgressCourses(requirements)
-
-  res.status(200).json({
-    courses: courses
-  })
+app.get('/degree/progress/courses', requireLogin, async (req, res) => {
+  try {
+    const requirements = await loadRequirementsForUser(req.user._id)
+    if (!requirements) {
+      return res.status(404).json({ error: 'Degree progress not found' })
+    }
+    res.status(200).json({
+      courses: getInProgressCourses(requirements)
+    })
+  } catch {
+    res.status(500).json({ error: 'Could not load degree progress courses' })
+  }
 })
 
 app.get('/api/courses', async (req, res) => {
@@ -487,8 +525,6 @@ app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
 
   const majorCourses = courses.filter(course => course.type === 'major')
   const minorCourses = courses.filter(course => course.type === 'minor')
-
-  const creditsTaken = courses.reduce((sum, course) => sum + course.credits, 0)
 
   res.status(200).json({
     cumulativeGPA: calculateGPA(courses),
