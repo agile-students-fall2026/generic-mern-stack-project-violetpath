@@ -1,6 +1,8 @@
 import { expect } from 'chai'
 import axios from 'axios'
 import app from '../app.js'
+import Major from '../models/Major.js'
+import { fakeStudent, tokenFor, useFakeDatabase, restoreModels } from './helpers/fake-data.js'
 
 let server
 let baseURL
@@ -17,9 +19,26 @@ after(() => {
 })
 
 describe('Declaration API', () => {
+    const student = fakeStudent()
+    const headers = { Authorization: `jwt ${tokenFor(student)}` }
+    const majorList = [{ name: 'Computer Science' }, { name: 'Mathematics' }]
+    const originalFind = Major.find
+    const originalExists = Major.exists
+
+    before(() => {
+        useFakeDatabase(student, [])
+        Major.find = () => ({ sort: () => ({ exec: async () => majorList }) })
+        Major.exists = async query => majorList.some(major => major.name === query.name)
+    })
+
+    after(() => {
+        restoreModels()
+        Major.find = originalFind
+        Major.exists = originalExists
+    })
     describe('GET /declaration', () => {
         it('returns the current major and the list of majors', async () => {
-            const res = await axios.get(`${baseURL}/declaration`, { validateStatus: () => true })
+            const res = await axios.get(`${baseURL}/declaration`, { validateStatus: () => true, headers })
             expect(res.status).to.equal(200)
             expect(res.data.currentMajor).to.equal('Computer Science')
             expect(res.data.majors).to.be.an('array').that.includes('Mathematics')
@@ -33,7 +52,7 @@ describe('Declaration API', () => {
             reason: 'I enjoy proofs',
             signature: 'Test Student',
         }
-        const options = { validateStatus: () => true }
+        const options = { validateStatus: () => true, headers }
 
         it('accepts a complete declaration', async () => {
             const res = await axios.post(`${baseURL}/declaration`, validDeclaration, options)

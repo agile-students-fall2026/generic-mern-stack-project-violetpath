@@ -1,6 +1,7 @@
 import { expect } from 'chai'
 import axios from 'axios'
 import app from '../app.js'
+import { fakeStudent, tokenFor, useFakeDatabase, restoreModels } from './helpers/fake-data.js'
 
 let server
 let baseURL
@@ -15,11 +16,25 @@ after(() => {
 })
 
 describe('Degree Progress API', () => {
+    const student = fakeStudent()
+    const headers = { Authorization: `jwt ${tokenFor(student)}` }
+
+    before(() => {
+        useFakeDatabase(student, [
+            { courseCode: 'CSCI-UA 102', status: 'in-progress', grade: null, credits: 4 },
+            { courseCode: 'PSYCH-UA 32', status: 'in-progress', grade: null, credits: 4 },
+            { courseCode: 'MATH-UA 121', status: 'completed', grade: 'A', credits: 4 },
+        ])
+    })
+
+    after(() => {
+        restoreModels()
+    })
     describe('GET /degree/progress/courses', () => {
         it('returns in-progress courses', async () => {
             const res = await axios.get(
                 `${baseURL}/degree/progress/courses`,
-                { validateStatus: () => true }
+                { validateStatus: () => true, headers }
             )
 
             expect(res.status).to.equal(200)
@@ -36,7 +51,7 @@ describe('Degree Progress API', () => {
         it('should not return duplicate courses', async () => {
             const res = await axios.get(
                 `${baseURL}/degree/progress/courses`,
-                { validateStatus: () => true }
+                { validateStatus: () => true, headers }
             )
 
             expect(res.status).to.equal(200)
