@@ -95,16 +95,6 @@
   color: #FFFFFF;
 }
 
-.LogIn .text-link {
-  color: #57068C;
-  font-size: 15px;
-  text-decoration: none;
-  padding-bottom: 10px;
-}
-.LogIn .text-link:hover {
-  text-decoration: underline;
-}
-
 .LogIn .auth-links {
   display: flex;
   flex-direction: column;

@@ -13,7 +13,7 @@ const checkPassword = password => {
 
 const isNyuEmail = email => /^[A-Za-z0-9._%+-]+@nyu\.edu$/.test(email)
 
-const authenticationRouter = () => {
+const authenticationRouter = (requireLogin) => {
   const router = express.Router()
 
   router.post('/signup', async (req, res) => {
@@ -142,37 +142,38 @@ const authenticationRouter = () => {
     }
   })
 
-  router.post('/forgot-password', async (req, res) => {
-    const email = req.body.email
+  router.post('/change-password', requireLogin, async (req, res) => {
+    const currentPassword = req.body.currentPassword
     const newPassword = req.body.newPassword
 
-    if (!email || !newPassword) {
+    if (!currentPassword || !newPassword) {
       res.status(400).json({
-        error: 'Missing email or password',
-      })
-      return
-    }
-
-    if (!isNyuEmail(email)) {
-      res.status(404).json({
-        error: 'Email not found',
-      })
-      return
-    }
-
-    const passwordError = checkPassword(newPassword)
-    if (passwordError) {
-      res.status(400).json({
-        error: passwordError,
+        error: 'Enter your current password and your new password',
       })
       return
     }
 
     try {
-      const user = await User.findOne({ email: email }).exec()
+      const user = await User.findById(req.user._id).exec()
       if (!user) {
-        res.status(404).json({
-          error: 'Email not found',
+        res.status(401).json({
+          error: 'Please sign in again',
+        })
+        return
+      }
+
+      const currentPasswordIsValid = await user.validPassword(currentPassword)
+      if (!currentPasswordIsValid) {
+        res.status(400).json({
+          error: 'Current password is incorrect',
+        })
+        return
+      }
+
+      const passwordError = checkPassword(newPassword)
+      if (passwordError) {
+        res.status(400).json({
+          error: passwordError,
         })
         return
       }
@@ -180,14 +181,14 @@ const authenticationRouter = () => {
       user.password = newPassword
       await user.save()
       res.status(200).json({
-        message: 'Password Reset Successful',
+        message: 'Password changed successfully',
       })
       return
     }
-    catch (err) {
-      console.error(`Failed to reset password: ${err}`)
+    catch {
+      console.error('Failed to change password')
       res.status(500).json({
-        error: 'Error saving user to database.',
+        error: 'Could not change password',
       })
       return
     }

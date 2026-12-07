@@ -79,7 +79,6 @@ const LogIn = () => {
         </div>
 
         <div className="auth-links">
-          <Link to="/forgot-password" className="text-link">Forgot Password?</Link>
           <button type="button" onClick={() => navigate("/signup")} className="button button-secondary">Sign Up</button>
         </div>
       </form>
