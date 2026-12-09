@@ -563,6 +563,157 @@ app.get('/api/courses', async (req, res) => {
   }
 })
 
+app.get('/student-courses', requireLogin, async (req, res) => {
+  try {
+    const studentCourses = await StudentCourse.find({
+      userId: req.user._id
+    }).exec()
+
+    res.status(200).json(studentCourses.map(course => ({
+      id: course._id,
+      courseCode: course.courseCode,
+      credits: course.credits,
+      term: course.term,
+      status: course.status,
+      grade: course.grade
+    })))
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({
+      error: 'Could not load student courses'
+    })
+  }
+})
+
+app.post('/student-courses', requireLogin, async (req, res) => {
+  const { courseCode, credits, term, status, grade } = req.body || {}
+
+  const code = typeof courseCode === 'string' ? courseCode.trim() : ''
+  const selectedTerm = typeof term === 'string' ? term.trim() : ''
+  const selectedGrade = typeof grade === 'string' ? grade.trim().toUpperCase() : ''
+  const validStatuses = ['completed', 'in-progress', 'not-started']
+  const validGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F']
+
+  if (
+    !code ||
+    !/^(Spring|Summer|Fall) \d{4}$/.test(selectedTerm) ||
+    typeof credits !== 'number' ||
+    !Number.isFinite(credits) ||
+    credits <= 0 ||
+    !validStatuses.includes(status)
+  ) {
+    return res.status(400).json({ error: 'Invalid course information' })
+  }
+
+  if (status === 'completed' && !validGrades.includes(selectedGrade)) {
+    return res.status(400).json({ error: 'Invalid grade' })
+  }
+
+  try {
+    const course = await Course.findOne({ code }).exec()
+
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' })
+    }
+
+    const existing = await StudentCourse.findOne({
+      userId: req.user._id,
+      courseCode: code
+    }).exec()
+
+    if (existing) {
+      return res.status(409).json({ error: 'Course already added' })
+    }
+
+    const studentCourse = await StudentCourse.create({
+      userId: req.user._id,
+      courseCode: code,
+      credits,
+      term: selectedTerm,
+      status,
+      grade: status === 'completed' ? selectedGrade : null
+    })
+
+    res.status(201).json({
+      message: 'Course added successfully',
+      course: studentCourse
+    })
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'Course already added' })
+    }
+
+    console.error(err)
+    res.status(500).json({ error: 'Could not add course' })
+  }
+})
+
+app.patch('/student-courses/:id', requireLogin, async (req, res) => {
+  const { term, status, grade } = req.body || {}
+  const validStatuses = ['completed', 'in-progress', 'not-started']
+  const validGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F']
+
+  if (
+    term === undefined &&
+    status === undefined &&
+    grade === undefined
+  ) {
+    return res.status(400).json({ error: 'No course updates provided' })
+  }
+
+  if (
+    (term !== undefined &&
+      (typeof term !== 'string' ||
+        !/^(Spring|Summer|Fall) \d{4}$/.test(term.trim()))) ||
+    (status !== undefined && !validStatuses.includes(status)) ||
+    (grade !== undefined &&
+      grade !== null &&
+      typeof grade !== 'string')
+  ) {
+    return res.status(400).json({ error: 'Invalid course information' })
+  }
+
+  try {
+    const studentCourse = await StudentCourse.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    }).exec()
+
+    if (!studentCourse) {
+      return res.status(404).json({ error: 'Student course not found' })
+    }
+
+    const newStatus = status ?? studentCourse.status
+    const newGrade = grade === undefined
+      ? studentCourse.grade
+      : typeof grade === 'string'
+        ? grade.trim().toUpperCase()
+        : null
+
+    if (newStatus === 'completed' && !validGrades.includes(newGrade)) {
+      return res.status(400).json({ error: 'Invalid grade' })
+    }
+
+    if (term !== undefined) studentCourse.term = term.trim()
+    studentCourse.status = newStatus
+    studentCourse.grade = newStatus === 'completed' ? newGrade : null
+
+    await studentCourse.save()
+
+    res.status(200).json({
+      message: 'Course updated successfully',
+      course: studentCourse
+    })
+  } catch (err) {
+    if (err.name === 'CastError') {
+      return res.status(400).json({ error: 'Invalid course ID' })
+    }
+
+    console.error(err)
+    res.status(500).json({ error: 'Could not update course' })
+  }
+})
+
 // calculate cumulative, major and minor GPAs from course grades and credits
 app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
   const courses = req.body?.courses
