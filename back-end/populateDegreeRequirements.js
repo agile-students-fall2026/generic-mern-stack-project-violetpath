@@ -81,6 +81,22 @@ const populateDegreeRequirements = async () => {
       })
     }
 
+    // replace all major records with the majors in cas-majors.json
+    // core, general electives and minors are not deleted
+    const casMajors = JSON.parse(
+      fs.readFileSync(
+        new URL('./mock-data/cas-majors.json', import.meta.url),
+        'utf8'
+      )
+    )
+    const result = await DegreeRequirement.deleteMany({ program: 'major' }).exec()
+    console.log(`Deleted ${result.deletedCount} old major records`)
+
+    // use the bulletin majors instead of the mock major from requirements.json
+    const otherPrograms = programs.filter(data => data.program !== 'major')
+    programs.length = 0
+    programs.push(...otherPrograms, ...casMajors)
+
     for (const data of programs) {
       // check whether the program already exists
       const existing = await DegreeRequirement.findOne({
