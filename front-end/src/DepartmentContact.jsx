@@ -24,18 +24,56 @@ function DepartmentContact () {
     api.get('/api/departments')
       .then((response) => setDepartments(response.data))
       .catch((error) => console.log(error))
+    
+    api.get('/api/advisor') 
+      .then((response) => {
+        setAdvisor(response.data.advisorName || '');
+        setEmail(response.data.advisorEmail || '');
+      })
+      .catch((error) => console.log(error))
   }, []);
 
   const toggleForm = () => {
     setShowForm(!showForm);
   };
-  const handleSubmit = (event) => {
+  const handleSubmit = async(event) => {
     event.preventDefault()
-    setShowForm(false)
+    
+    try{
+      const response = await api.put('/api/advisor', {
+        advisorName:advisor,
+        advisorEmail: email,
+      })
+      setAdvisor(response.data.advisorName)
+      setEmail(response.data.advisorEmail)
+      setShowForm(false)
+    
+    } catch (error) {
+      console.log(error) 
+      alert('Could not save advisor information')
+    }
   };
+  const handleDelete = async() => {
+  if (!window.confirm('Are you deleting this advisor?')) {
+    return 
+  }
+  try {
+    await api.delete('/api/advisor')
+    setAdvisor('')
+    setEmail('')
+    setShowForm(false)
+  }
+  catch(error) {
+    console.log(error)
+    alert('Could not delete advisor information')
+  }
+};
   console.log('Departments:', departments)
   console.log('Major:', major)
   console.log('Minor:', minor)
+
+
+
   const studentDepartments = departments.filter((department) => {
     const departmentName = department.department.toLowerCase();
     const studentMajor = major.toLowerCase();
@@ -65,9 +103,11 @@ function DepartmentContact () {
                 <h3>{department.department}</h3>
               
                 <div className="contact-card-buttons">
+                {department.phone && department.phone !=='Not available' && (
                   <a href={`tel:${department.phone}`}>
                     Contact
                   </a>
+                )}
                   <a href={department.website} target="_blank" rel="noreferrer">
                     Website
                   </a>
@@ -92,8 +132,18 @@ function DepartmentContact () {
               )}
 
               <button type="button" onClick={toggleForm}>
-                Add advisor
+                {advisor ? 'Edit advisor' : 'Add advisor'}
+               
               </button>
+              {advisor && email && !showForm && (
+                <button 
+                  type="button"
+                  className="contact-delete-button"
+                  onClick={handleDelete}
+                  >
+                    Delete
+                  </button>
+              )}
             </div>
           </div>  
           
@@ -118,7 +168,18 @@ function DepartmentContact () {
             </form>
           )}
         </section>
-
+        <section className="contact-support-section">
+          <h2>Contact Support </h2>
+          <div className="contact-card">
+            <p>Contact the Violet Path team if you need additional help.</p>
+            <a
+              href="mailto:js15678@nyu.edu?subject=Violet%20Path%20Support"
+              className="contact-support-button"
+            >
+              Contact Support
+            </a>
+          </div>
+        </section>
         <Link to="/" className="contact-home-button">
          Home
         </Link>
