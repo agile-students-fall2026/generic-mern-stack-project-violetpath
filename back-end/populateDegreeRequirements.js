@@ -97,13 +97,13 @@ const populateDegreeRequirements = async () => {
         name: data.name,
       }).exec()
 
-      if (existing) {
-        console.log(`${data.name}: Already exists`)
-      }
-      else {
-        await new DegreeRequirement(data).save()
-        console.log(`${data.name}: Saved`)
-      }
+      // update the record if it exists, otherwise create it
+      await DegreeRequirement.findOneAndUpdate(
+        { program: data.program, name: data.name },
+        data,
+        { upsert: true }
+      ).exec()
+      console.log(`${data.name}: Saved`)
     }
 
     console.log('Degree requirement data populated successfully')

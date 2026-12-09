@@ -1,13 +1,850 @@
 [
-  { "program": "major", "name": "Mathematics", "creditsRequired": 52, "groups": [] },
-  { "program": "major", "name": "Data Science", "creditsRequired": 56, "groups": [] },
-  { "program": "major", "name": "Computer and Data Science", "creditsRequired": 72, "groups": [] },
-  { "program": "major", "name": "Economics", "creditsRequired": 40, "groups": [] },
-  { "program": "major", "name": "Psychology", "creditsRequired": 40, "groups": [] },
-  { "program": "major", "name": "Biology", "creditsRequired": 70, "groups": [] },
-  { "program": "major", "name": "English", "creditsRequired": 40, "groups": [] },
-  { "program": "major", "name": "Politics", "creditsRequired": 40, "groups": [] },
-  { "program": "major", "name": "Journalism", "creditsRequired": 32, "groups": [] },
-  { "program": "major", "name": "Neural Science", "creditsRequired": 63, "groups": [] },
-  { "program": "major", "name": "Physics", "creditsRequired": 55, "groups": [] }
+  {
+    "program": "major",
+    "name": "Mathematics",
+    "creditsRequired": 52,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "MATH-UA 120", "title": "Discrete Mathematics", "credits": 4 },
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 },
+          { "code": "MATH-UA 122", "title": "Calculus II", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Calculus III (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 123", "title": "Calculus III", "credits": 4 },
+          { "code": "MATH-UA 129", "title": "Honors Calculus III", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Linear Algebra (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 140", "title": "Linear Algebra", "credits": 4 },
+          { "code": "MATH-UA 148", "title": "Honors Linear Algebra", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Analysis (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 325", "title": "Analysis", "credits": 4 },
+          { "code": "MATH-UA 328", "title": "Honors Analysis I", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Algebra (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 343", "title": "Algebra", "credits": 4 },
+          { "code": "MATH-UA 348", "title": "Honors Algebra I", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Advanced electives (choose 3)",
+        "rule": "chooseCourses",
+        "count": 3,
+        "courses": [
+          { "code": "MATH-UA 240", "title": "Combinatorics", "credits": 4 },
+          { "code": "MATH-UA 248", "title": "Theory of Numbers", "credits": 4 },
+          { "code": "MATH-UA 262", "title": "Ordinary Differential Equations", "credits": 4 },
+          { "code": "MATH-UA 268", "title": "Honors Ordinary Differential Equations", "credits": 4 },
+          { "code": "MATH-UA 263", "title": "Partial Differential Equations", "credits": 4 },
+          { "code": "MATH-UA 264", "title": "Chaos & Dynamical Systems", "credits": 4 },
+          { "code": "MATH-UA 329", "title": "Honors Analysis II", "credits": 4 },
+          { "code": "MATH-UA 333", "title": "Theory of Probability", "credits": 4 },
+          { "code": "MATH-UA 338", "title": "Honors Theory of Probability", "credits": 4 },
+          { "code": "MATH-UA 334", "title": "Mathematical Statistics", "credits": 4 },
+          { "code": "MATH-UA 349", "title": "Honors Algebra II", "credits": 4 },
+          { "code": "MATH-UA 352", "title": "Numerical Analysis", "credits": 4 },
+          { "code": "MATH-UA 358", "title": "Honors Numerical Analysis", "credits": 4 },
+          { "code": "MATH-UA 353", "title": "Linear and Nonlinear Optimization", "credits": 4 },
+          { "code": "MATH-UA 375", "title": "Topology", "credits": 4 },
+          { "code": "MATH-UA 377", "title": "Differential Geometry", "credits": 4 },
+          { "code": "MATH-UA 382", "title": "Functions of a Complex Variable", "credits": 4 },
+          { "code": "MATH-UA 393", "title": "Honors I", "credits": 4 },
+          { "code": "MATH-UA 394", "title": "Senior Honors II", "credits": 4 },
+          { "code": "MATH-UA 397", "title": "Honors III", "credits": 4 },
+          { "code": "MATH-UA 398", "title": "Honors IV", "credits": 4 }
+        ]
+      },
+      {
+        "name": "General mathematics electives (12 credits, MATH-UA 120 or higher)",
+        "rule": "openCredits",
+        "creditsNeeded": 12,
+        "matchSubject": "MATH-UA",
+        "matchMinNumber": 120,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Data Science",
+    "creditsRequired": 56,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "DS-UA 111", "title": "Principles of Data Science I", "credits": 4 },
+          { "code": "DS-UA 112", "title": "Principles of Data Science II", "credits": 4 },
+          { "code": "DS-UA 201", "title": "Causal Inference", "credits": 4 },
+          { "code": "DS-UA 202", "title": "Responsible Data Science", "credits": 4 },
+          { "code": "CSCI-UA 101", "title": "Intro to Computer Science", "credits": 4 },
+          { "code": "CSCI-UA 102", "title": "Data Structures", "credits": 4 },
+          { "code": "CSCI-UA 473", "title": "Fundamentals of Machine Learning", "credits": 4 },
+          { "code": "CSCI-UA 479", "title": "Data Management and Analysis", "credits": 4 },
+          { "code": "MATH-UA 185", "title": "Probability & Statistics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "First math course (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 },
+          { "code": "MATH-UA 131", "title": "Mathematics for Economics I", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Second math course (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 122", "title": "Calculus II", "credits": 4 },
+          { "code": "MATH-UA 132", "title": "Mathematics for Economics II", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Linear Algebra (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 140", "title": "Linear Algebra", "credits": 4 },
+          { "code": "MATH-UA 148", "title": "Honors Linear Algebra", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Computer and Data Science",
+    "creditsRequired": 72,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "CSCI-UA 101", "title": "Intro to Computer Science", "credits": 4 },
+          { "code": "CSCI-UA 102", "title": "Data Structures", "credits": 4 },
+          { "code": "CSCI-UA 201", "title": "Computer Systems Org", "credits": 4 },
+          { "code": "CSCI-UA 310", "title": "Basic Algorithms", "credits": 4 },
+          { "code": "CSCI-UA 473", "title": "Fundamentals of Machine Learning", "credits": 4 },
+          { "code": "CSCI-UA 479", "title": "Data Management and Analysis", "credits": 4 },
+          { "code": "DS-UA 111", "title": "Principles of Data Science I", "credits": 4 },
+          { "code": "DS-UA 112", "title": "Principles of Data Science II", "credits": 4 },
+          { "code": "DS-UA 201", "title": "Causal Inference", "credits": 4 },
+          { "code": "DS-UA 202", "title": "Responsible Data Science", "credits": 4 },
+          { "code": "DS-UA 301", "title": "Advanced Topics in Data Science", "credits": 4 },
+          { "code": "MATH-UA 120", "title": "Discrete Mathematics", "credits": 4 },
+          { "code": "MATH-UA 185", "title": "Probability & Statistics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Calculus track (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 },
+          { "code": "MATH-UA 122", "title": "Calculus II", "credits": 4 },
+          { "code": "MATH-UA 131", "title": "Mathematics for Economics I", "credits": 4 },
+          { "code": "MATH-UA 132", "title": "Mathematics for Economics II", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Linear Algebra (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "MATH-UA 140", "title": "Linear Algebra", "credits": 4 },
+          { "code": "MATH-UA 148", "title": "Honors Linear Algebra", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Economics",
+    "creditsRequired": 40,
+    "groups": [
+      {
+        "name": "Introductory courses",
+        "rule": "all",
+        "courses": [
+          { "code": "ECON-UA 1", "title": "Introduction to Macroeconomics", "credits": 4 },
+          { "code": "ECON-UA 2", "title": "Introduction to Microeconomics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Intermediate microeconomics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "ECON-UA 10", "title": "Interm Microeconomics", "credits": 4 },
+          { "code": "ECON-UA 11", "title": "Microeconomic Analysis", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Intermediate macroeconomics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "ECON-UA 12", "title": "Interm Macroeconomics", "credits": 4 },
+          { "code": "ECON-UA 13", "title": "Macroeconomic Analysis", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Statistics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "ECON-UA 18", "title": "Statistics", "credits": 4 },
+          { "code": "ECON-UA 20", "title": "Analytical Statistics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Policy required elective (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "ECON-UA 238", "title": "International Economics", "credits": 4 },
+          { "code": "ECON-UA 227", "title": "Urban Economics", "credits": 4 },
+          { "code": "ECON-UA 231", "title": "Money and Banking", "credits": 4 },
+          { "code": "ECON-UA 266", "title": "Intro to Econometrics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Concentration electives (choose 3)",
+        "rule": "chooseCourses",
+        "count": 3,
+        "courses": [
+          { "code": "ECON-UA 207", "title": "Ethics and Economics", "credits": 4 },
+          { "code": "ECON-UA 208", "title": "Policy Issues in History of Economic Thought", "credits": 4 },
+          { "code": "ECON-UA 227", "title": "Urban Economics", "credits": 4 },
+          { "code": "ECON-UA 231", "title": "Money and Banking", "credits": 4 },
+          { "code": "ECON-UA 233", "title": "Poverty & Income Distribution", "credits": 4 },
+          { "code": "ECON-UA 238", "title": "International Economics", "credits": 4 },
+          { "code": "ECON-UA 290", "title": "Topics in Economics Analysis I", "credits": 4 },
+          { "code": "ECON-UA 309", "title": "Game Theory and Strategy", "credits": 4 },
+          { "code": "ECON-UA 316", "title": "Industrial Organization", "credits": 4 },
+          { "code": "ECON-UA 320", "title": "Risk & Fluctuations in Financial Markets", "credits": 4 },
+          { "code": "ECON-UA 323", "title": "Economic Development", "credits": 4 },
+          { "code": "ECON-UA 331", "title": "Monetary & Banking Theory", "credits": 4 },
+          { "code": "ECON-UA 336", "title": "International Economics: Finance", "credits": 4 },
+          { "code": "ECON-UA 340", "title": "Ownership & Corporate Control", "credits": 4 },
+          { "code": "ECON-UA 351", "title": "Labor Economics", "credits": 4 },
+          { "code": "ECON-UA 353", "title": "Public Economics", "credits": 4 },
+          { "code": "ECON-UA 354", "title": "Health Economics", "credits": 4 },
+          { "code": "ECON-UA 360", "title": "Experimental Economics", "credits": 4 },
+          { "code": "ECON-UA 366", "title": "Markets with Frictions", "credits": 4 },
+          { "code": "ECON-UA 368", "title": "Financial Economics", "credits": 4 },
+          { "code": "ECON-UA 370", "title": "Topics: Economic Research", "credits": 4 },
+          { "code": "ECON-UA 402", "title": "Advanced Econometrics", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Politics",
+    "creditsRequired": 40,
+    "groups": [
+      {
+        "name": "Subfield courses (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "POL-UA 100", "title": "Political Theory", "credits": 4 },
+          { "code": "POL-UA 300", "title": "Power & Politics in America", "credits": 4 },
+          { "code": "POL-UA 500", "title": "Comparative Politics", "credits": 4 },
+          { "code": "POL-UA 700", "title": "International Politics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Politics electives (28 credits in POL-UA)",
+        "rule": "openCredits",
+        "creditsNeeded": 28,
+        "matchSubject": "POL-UA",
+        "matchMinNumber": 0,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Journalism",
+    "creditsRequired": 32,
+    "groups": [
+      {
+        "name": "Core courses",
+        "rule": "all",
+        "courses": [
+          { "code": "JOUR-UA 50", "title": "Investigating Journalism", "credits": 4 },
+          { "code": "JOUR-UA 101", "title": "Journalistic Inquiry: The Written Word", "credits": 4 },
+          { "code": "JOUR-UA 102", "title": "Journalistic Inquiry: Multimedia", "credits": 4 },
+          { "code": "JOUR-UA 201", "title": "The Beat", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Advanced Reporting (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "JOUR-UA 301", "title": "Adv Reporting", "credits": 4 },
+          { "code": "JOUR-UA 351", "title": "Honors: Adv Reporting", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Journalism electives (choose 3)",
+        "rule": "chooseCourses",
+        "count": 3,
+        "courses": [
+          { "code": "JOUR-UA 202", "title": "Methods and Practice", "credits": 4 },
+          { "code": "JOUR-UA 203", "title": "Methods & Practice", "credits": 4 },
+          { "code": "JOUR-UA 204", "title": "Elective Reporting Topics", "credits": 4 },
+          { "code": "JOUR-UA 302", "title": "Production and Publication", "credits": 4 },
+          { "code": "JOUR-UA 401", "title": "Senior Seminar", "credits": 4 },
+          { "code": "JOUR-UA 502", "title": "Journalism Ethics & First Amendment Law", "credits": 4 },
+          { "code": "JOUR-UA 503", "title": "Journalism and Society", "credits": 4 },
+          { "code": "JOUR-UA 504", "title": "Journalism as Literature", "credits": 4 },
+          { "code": "JOUR-UA 505", "title": "Issues and Ideas", "credits": 4 },
+          { "code": "JOUR-UA 997", "title": "Advanced Individualized Studies", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Psychology",
+    "creditsRequired": 40,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "PSYCH-UA 1", "title": "Intro to Psychology", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Statistics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PSYCH-UA 10", "title": "Statistics for The Behavioral Sciences", "credits": 4 },
+          { "code": "PSYCH-UA 11", "title": "Statistics and Data Analysis for Research in Psychology", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Additional quantitative course (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PSYCH-UA 8", "title": "Data Literacy for Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 10", "title": "Statistics for The Behavioral Sciences", "credits": 4 },
+          { "code": "PSYCH-UA 11", "title": "Statistics and Data Analysis for Research in Psychology", "credits": 4 },
+          { "code": "DS-UA 112", "title": "Principles of Data Science II", "credits": 4 },
+          { "code": "PSYCH-UA 60", "title": "Illusions to Inference", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Core A (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "PSYCH-UA 22", "title": "Perception", "credits": 4 },
+          { "code": "PSYCH-UA 25", "title": "Cognitive Neuroscience", "credits": 4 },
+          { "code": "PSYCH-UA 29", "title": "Cognition", "credits": 4 },
+          { "code": "PSYCH-UA 34", "title": "Developmental Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 35", "title": "Social Neuroscience", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Core B (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "PSYCH-UA 30", "title": "Personality", "credits": 4 },
+          { "code": "PSYCH-UA 32", "title": "Social Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 34", "title": "Developmental Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 35", "title": "Social Neuroscience", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Core C lab (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PSYCH-UA 39", "title": "Lab in Personality & Social Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 40", "title": "Lab in Developmental Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 42", "title": "Lab in Infancy Research", "credits": 4 },
+          { "code": "PSYCH-UA 46", "title": "Lab in Cognition and Perception", "credits": 4 },
+          { "code": "PSYCH-UA 53", "title": "Psychological Science and Society Lab", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Advanced electives (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "DS-UA 112", "title": "Principles of Data Science II", "credits": 4 },
+          { "code": "PSYCH-UA 2", "title": "Teaching in Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 27", "title": "Language and Mind", "credits": 4 },
+          { "code": "PSYCH-UA 48", "title": "Linguistics as Cognitive Science", "credits": 4 },
+          { "code": "PSYCH-UA 51", "title": "Abnormal Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 56", "title": "Psycholinguistics", "credits": 4 },
+          { "code": "PSYCH-UA 59", "title": "Child Language Acquisition", "credits": 4 },
+          { "code": "PSYCH-UA 60", "title": "Illusions to Inference", "credits": 4 },
+          { "code": "PSYCH-UA 62", "title": "Industrial Organizational Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 74", "title": "Motivation and Volition", "credits": 4 },
+          { "code": "PSYCH-UA 75", "title": "Political Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 79", "title": "Experiments in Beauty", "credits": 4 },
+          { "code": "PSYCH-UA 81", "title": "Clinical Psychology", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Biology",
+    "creditsRequired": 70,
+    "groups": [
+      {
+        "name": "Core courses (Standard track)",
+        "rule": "all",
+        "courses": [
+          { "code": "BIOL-UA 11", "title": "Principles of Biology I", "credits": 4 },
+          { "code": "BIOL-UA 12", "title": "Principles of Biology II", "credits": 4 },
+          { "code": "BIOL-UA 21", "title": "Molecular and Cell Biology I", "credits": 4 },
+          { "code": "BIOL-UA 22", "title": "Molecular and Cell Biology II", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Chemistry",
+        "rule": "all",
+        "courses": [
+          { "code": "CHEM-UA 125", "title": "General Chemistry I & Laboratory", "credits": 5 },
+          { "code": "CHEM-UA 126", "title": "General Chemistry II & Laboratory", "credits": 5 },
+          { "code": "CHEM-UA 225", "title": "Organic Chemistry I & Laboratory", "credits": 5 },
+          { "code": "CHEM-UA 226", "title": "Organic Chemistry II & Laboratory", "credits": 5 }
+        ]
+      },
+      {
+        "name": "Physics",
+        "rule": "all",
+        "courses": [
+          { "code": "PHYS-UA 11", "title": "General Physics I", "credits": 5 },
+          { "code": "PHYS-UA 12", "title": "General Physics II", "credits": 5 }
+        ]
+      },
+      {
+        "name": "Mathematics",
+        "rule": "all",
+        "courses": [
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "English",
+    "creditsRequired": 40,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "ENGL-UA 101", "title": "Introduction to the Study of Literature", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Major electives (28 credits in ENGL-UA)",
+        "rule": "openCredits",
+        "creditsNeeded": 28,
+        "matchSubject": "ENGL-UA",
+        "matchMinNumber": 0,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Neural Science",
+    "creditsRequired": 63,
+    "groups": [
+      {
+        "name": "Required neural science courses",
+        "rule": "all",
+        "courses": [
+          { "code": "NEURL-UA 100", "title": "Introduction to Neural Science", "credits": 4 },
+          { "code": "NEURL-UA 210", "title": "Cellular & Molecular Neurobiology", "credits": 4 },
+          { "code": "NEURL-UA 220", "title": "Behavioral and Integrative Neuroscience", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Neural science electives (choose 3)",
+        "rule": "chooseCourses",
+        "count": 3,
+        "courses": [
+          { "code": "NEURL-UA 302", "title": "Special Topics in Neural Science", "credits": 4 },
+          { "code": "NEURL-UA 305", "title": "Development and Dysfunction of the Nervous System", "credits": 4 },
+          { "code": "NEURL-UA 310", "title": "How to Build a Brain: From Channels to Networks", "credits": 4 },
+          { "code": "NEURL-UA 311", "title": "Neurogenetics and Behavior", "credits": 4 },
+          { "code": "NEURL-UA 312", "title": "Neuroeconomics", "credits": 4 },
+          { "code": "NEURL-UA 313", "title": "Neurobiology of Brain Disorders", "credits": 4 },
+          { "code": "NEURL-UA 314", "title": "Decisions and Actions", "credits": 4 },
+          { "code": "NEURL-UA 315", "title": "Communicating Neuroscience", "credits": 4 },
+          { "code": "NEURL-UA 317", "title": "Biology of Memory in Mammals: Processes, Developmental Evolution, Diseases", "credits": 4 },
+          { "code": "LING-UA 43", "title": "Neural Bases of Language", "credits": 4 },
+          { "code": "UGPH-GU 22", "title": "Introduction to Neuroethics", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Other required science and mathematics",
+        "rule": "all",
+        "courses": [
+          { "code": "CHEM-UA 125", "title": "General Chemistry I & Laboratory", "credits": 5 },
+          { "code": "CHEM-UA 126", "title": "General Chemistry II & Laboratory", "credits": 5 },
+          { "code": "BIOL-UA 11", "title": "Principles of Biology I", "credits": 4 },
+          { "code": "BIOL-UA 12", "title": "Principles of Biology II", "credits": 4 },
+          { "code": "BIOL-UA 21", "title": "Molecular and Cell Biology I", "credits": 4 },
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Computer science, data, math, or physics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "CSCI-UA 2", "title": "Introduction to Computer Programming (No Prior Experience)", "credits": 4 },
+          { "code": "CSCI-UA 3", "title": "Introduction to Computer Programming (Limited Prior Experience)", "credits": 4 },
+          { "code": "CSCI-UA 101", "title": "Intro to Computer Science", "credits": 4 },
+          { "code": "DS-UA 100", "title": "Discovering Data Science in the Age of AI", "credits": 4 },
+          { "code": "DS-UA 111", "title": "Principles of Data Science I", "credits": 4 },
+          { "code": "MATH-UA 122", "title": "Calculus II", "credits": 4 },
+          { "code": "MATH-UA 123", "title": "Calculus III", "credits": 4 },
+          { "code": "MATH-UA 140", "title": "Linear Algebra", "credits": 4 },
+          { "code": "PHYS-UA 11", "title": "General Physics I", "credits": 5 },
+          { "code": "PHYS-UA 12", "title": "General Physics II", "credits": 5 },
+          { "code": "PSYCH-UA 8", "title": "Data Literacy for Psychology", "credits": 4 },
+          { "code": "PSYCH-UA 11", "title": "Statistics and Data Analysis for Research in Psychology", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Statistics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "BIOL-UA 42", "title": "Biostatistics", "credits": 4 },
+          { "code": "BIOL-UA 45", "title": "Biostatistics and Human Genetics", "credits": 4 },
+          { "code": "ECON-UA 18", "title": "Statistics", "credits": 4 },
+          { "code": "MATH-UA 185", "title": "Probability & Statistics", "credits": 4 },
+          { "code": "MATH-UA 333", "title": "Theory of Probability", "credits": 4 },
+          { "code": "MATH-UA 334", "title": "Mathematical Statistics", "credits": 4 },
+          { "code": "PSYCH-UA 10", "title": "Statistics for The Behavioral Sciences", "credits": 4 },
+          { "code": "PSYCH-UA 11", "title": "Statistics and Data Analysis for Research in Psychology", "credits": 4 },
+          { "code": "UGPH-GU 20", "title": "Biostatistics for Public Health", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Upper-level course in psychology or biology (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "BIOL-UA 25", "title": "Physiology", "credits": 4 },
+          { "code": "BIOL-UA 26", "title": "Developmental Biology", "credits": 4 },
+          { "code": "BIOL-UA 30", "title": "Genetics", "credits": 4 },
+          { "code": "BIOL-UA 50", "title": "Immunology", "credits": 4 },
+          { "code": "BIOL-GA 1045", "title": "Protein Biochemistry", "credits": 4 },
+          { "code": "CHEM-UA 881", "title": "Biochemistry I", "credits": 4 },
+          { "code": "MATH-UA 251", "title": "Introduction to Math Modeling", "credits": 4 },
+          { "code": "MATH-UA 255", "title": "Mathematics and Biology", "credits": 4 },
+          { "code": "PSYCH-UA 22", "title": "Perception", "credits": 4 },
+          { "code": "PSYCH-UA 29", "title": "Cognition", "credits": 4 },
+          { "code": "PSYCH-UA 46", "title": "Lab in Cognition and Perception", "credits": 4 },
+          { "code": "PSYCH-UA 59", "title": "Child Language Acquisition", "credits": 4 },
+          { "code": "PSYCH-UA 60", "title": "Illusions to Inference", "credits": 4 },
+          { "code": "PSYCH-UA 79", "title": "Experiments in Beauty", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Physics",
+    "creditsRequired": 55,
+    "groups": [
+      {
+        "name": "Math courses",
+        "rule": "all",
+        "courses": [
+          { "code": "MATH-UA 121", "title": "Calculus I", "credits": 4 },
+          { "code": "MATH-UA 122", "title": "Calculus II", "credits": 4 },
+          { "code": "MATH-UA 123", "title": "Calculus III", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Physics courses",
+        "rule": "all",
+        "courses": [
+          { "code": "PHYS-UA 91", "title": "Physics I and Introductory Experimental Physics I (PHYS-UA 71)", "credits": 5 },
+          { "code": "PHYS-UA 93", "title": "Physics II and Introductory Experimental Physics II (PHYS-UA 72)", "credits": 5 },
+          { "code": "PHYS-UA 95", "title": "Physics III and Intermediate Experimental Physics I (PHYS-UA 73)", "credits": 5 },
+          { "code": "PHYS-UA 74", "title": "Intermediate Experimental Physics II", "credits": 2 },
+          { "code": "PHYS-UA 106", "title": "Mathematical Physics", "credits": 3 },
+          { "code": "PHYS-UA 112", "title": "Advanced Experimental Physics", "credits": 3 },
+          { "code": "PHYS-UA 120", "title": "Dynamics", "credits": 3 },
+          { "code": "PHYS-UA 123", "title": "Quantum Mechanics I", "credits": 3 },
+          { "code": "PHYS-UA 131", "title": "Electricity & Magnet I", "credits": 3 },
+          { "code": "PHYS-UA 140", "title": "Thermal & Statistical Physics", "credits": 3 }
+        ]
+      },
+      {
+        "name": "Advanced physics electives (choose 2)",
+        "rule": "chooseCourses",
+        "count": 2,
+        "courses": [
+          { "code": "PHYS-UA 110", "title": "Electronics for Scientists I", "credits": 4 },
+          { "code": "PHYS-UA 124", "title": "Quantum Mechanics II", "credits": 3 },
+          { "code": "PHYS-UA 135", "title": "Condensed Matter Physics", "credits": 3 },
+          { "code": "PHYS-UA 136", "title": "Readings in Particle Physics", "credits": 3 },
+          { "code": "PHYS-UA 138", "title": "Quantum Information and Quantum Computing", "credits": 4 },
+          { "code": "PHYS-UA 150", "title": "Astrophysics", "credits": 4 },
+          { "code": "PHYS-UA 170", "title": "General Relativity", "credits": 3 },
+          { "code": "PHYS-UA 180", "title": "Introduction to Fluid Dynamics", "credits": 4 },
+          { "code": "PHYS-UA 210", "title": "Computational Physics", "credits": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Philosophy",
+    "creditsRequired": 40,
+    "groups": [
+      {
+        "name": "Introductory course (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 1", "title": "Central Problems in Philosophy", "credits": 4 },
+          { "code": "PHIL-UA 2", "title": "Great Works in Philosophy", "credits": 4 },
+          { "code": "PHIL-UA 3", "title": "Ethics and Society", "credits": 4 },
+          { "code": "PHIL-UA 4", "title": "Life and Death", "credits": 4 },
+          { "code": "PHIL-UA 5", "title": "Minds and Machines", "credits": 4 },
+          { "code": "PHIL-UA 6", "title": "Global Ethics", "credits": 4 },
+          { "code": "PHIL-UA 7", "title": "Consciousness", "credits": 4 },
+          { "code": "PHIL-UA 8", "title": "Philosophical Approaches to Race and Racism", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "PHIL-UA 70", "title": "Logic", "credits": 4 },
+          { "code": "PHIL-UA 21", "title": "Early Modern European Philosophy", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Ancient Greek and Roman (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 20", "title": "Ancient Greek and Roman Philosophy", "credits": 4 },
+          { "code": "PHIL-UA 22", "title": "Plato", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Ethics, nature of values, or political philosophy (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 40", "title": "Ethics", "credits": 4 },
+          { "code": "PHIL-UA 41", "title": "The Nature of Values", "credits": 4 },
+          { "code": "PHIL-UA 45", "title": "Political Philosophy", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Epistemology, metaphysics, or philosophy of science (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 76", "title": "Epistemology", "credits": 4 },
+          { "code": "PHIL-UA 78", "title": "Metaphysics", "credits": 4 },
+          { "code": "PHIL-UA 90", "title": "Philosophy of Science", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Philosophy of mind or language (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 80", "title": "Philosophy of Mind", "credits": 4 },
+          { "code": "PHIL-UA 85", "title": "Philosophy of Language", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Topics (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "PHIL-UA 101", "title": "Topics in The History of Philosophy", "credits": 4 },
+          { "code": "PHIL-UA 102", "title": "Topics in Ethics & Pol Philosophy", "credits": 4 },
+          { "code": "PHIL-UA 103", "title": "Topics in Metaphysics & Epistemology", "credits": 4 },
+          { "code": "PHIL-UA 104", "title": "Topics in Language & Mind", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Major electives (8 credits in PHIL-UA, not courses 1 to 8)",
+        "rule": "openCredits",
+        "creditsNeeded": 8,
+        "matchSubject": "PHIL-UA",
+        "matchMinNumber": 9,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "History",
+    "creditsRequired": 36,
+    "groups": [
+      {
+        "name": "Workshop (HIST-UA 900 or higher)",
+        "rule": "openCredits",
+        "creditsNeeded": 4,
+        "matchSubject": "HIST-UA",
+        "matchMinNumber": 900,
+        "courses": []
+      },
+      {
+        "name": "Capstone (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "HIST-UA 401", "title": "Seminar (title incomplete on bulletin)", "credits": 4 },
+          { "code": "HIST-UA 421", "title": "Histories of Neoliberalism", "credits": 4 },
+          { "code": "HIST-UA 445", "title": "Political Economy and Empire", "credits": 4 },
+          { "code": "HIST-UA 452", "title": "Capstone: Writing British History", "credits": 4 },
+          { "code": "HIST-UA 454", "title": "Historical Consciousness in Latin America and the Caribbean", "credits": 4 },
+          { "code": "HIST-UA 472", "title": "Topics in Modern Middle East History (title incomplete on bulletin)", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Advanced history courses (20 credits, HIST-UA 100 or higher)",
+        "rule": "openCredits",
+        "creditsNeeded": 20,
+        "matchSubject": "HIST-UA",
+        "matchMinNumber": 100,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Sociology",
+    "creditsRequired": 36,
+    "groups": [
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "SOC-UA 1", "title": "Intro to Sociology", "credits": 4 },
+          { "code": "SOC-UA 111", "title": "Sociological Theory", "credits": 4 },
+          { "code": "SOC-UA 301", "title": "Research Methods", "credits": 4 },
+          { "code": "SOC-UA 302", "title": "Statistics for Social Research", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Capstone (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "SOC-UA 940", "title": "Seminar (title not given on bulletin)", "credits": 4 },
+          { "code": "SOC-UA 941", "title": "Seminar (title not given on bulletin)", "credits": 4 },
+          { "code": "SOC-UA 950", "title": "Senior Honors Research Seminar", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Sociology electives (16 credits in SOC-UA)",
+        "rule": "openCredits",
+        "creditsNeeded": 16,
+        "matchSubject": "SOC-UA",
+        "matchMinNumber": 0,
+        "courses": []
+      }
+    ]
+  },
+  {
+    "program": "major",
+    "name": "Linguistics",
+    "creditsRequired": 36,
+    "groups": [
+      {
+        "name": "Language or Language and Mind (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "LING-UA 1", "title": "Language", "credits": 4 },
+          { "code": "LING-UA 3", "title": "Language and Mind", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Required courses",
+        "rule": "all",
+        "courses": [
+          { "code": "LING-UA 4", "title": "Meaning", "credits": 4 },
+          { "code": "LING-UA 11", "title": "Sounds of the World's Languages", "credits": 4 },
+          { "code": "LING-UA 12", "title": "Phonological Analysis", "credits": 4 },
+          { "code": "LING-UA 13", "title": "Grammatical Analysis", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Language in society (choose 1)",
+        "rule": "chooseCourses",
+        "count": 1,
+        "courses": [
+          { "code": "LING-UA 8", "title": "Language, Power, and Identity", "credits": 4 },
+          { "code": "LING-UA 9", "title": "Indigenous Languages of the Americas", "credits": 4 },
+          { "code": "LING-UA 14", "title": "Language Change", "credits": 4 },
+          { "code": "LING-UA 15", "title": "Language & Society", "credits": 4 },
+          { "code": "LING-UA 18", "title": "Bilingualism", "credits": 4 },
+          { "code": "LING-UA 21", "title": "Sex, Gender, & Language", "credits": 4 },
+          { "code": "LING-UA 23", "title": "African American Vernacular English", "credits": 4 },
+          { "code": "LING-UA 30", "title": "Language in Latin America", "credits": 4 },
+          { "code": "LING-UA 38", "title": "Pidgin & Creole Languages", "credits": 4 },
+          { "code": "LING-UA 57", "title": "English Dialects", "credits": 4 },
+          { "code": "LING-UA 62", "title": "Language, Power, and Technology", "credits": 4 }
+        ]
+      },
+      {
+        "name": "Linguistics electives (12 credits in LING-UA)",
+        "rule": "openCredits",
+        "creditsNeeded": 12,
+        "matchSubject": "LING-UA",
+        "matchMinNumber": 0,
+        "courses": []
+      }
+    ]
+  }
 ]

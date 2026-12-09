@@ -20,10 +20,37 @@ const RequiredCourseSchema = new Schema({
 }, { _id: false })
 
 // a named group of courses, such as "Mathematics Courses"
+// rule says how the group is counted:
+//   all           - every listed course is required
+//   chooseCourses - choose "count" courses from the list
+//   chooseCredits - choose courses worth at least "creditsNeeded" from the list
+//   openCredits   - "creditsNeeded" credits from any course matching
+//                   matchSubject (such as "MATH-UA") numbered matchMinNumber or higher
 const RequirementGroupSchema = new Schema({
   name: {
     type: String,
     required: true,
+  },
+  rule: {
+    type: String,
+    enum: ['all', 'chooseCourses', 'chooseCredits', 'openCredits'],
+    default: 'all',
+  },
+  count: {
+    type: Number,
+    default: null,
+  },
+  creditsNeeded: {
+    type: Number,
+    default: null,
+  },
+  matchSubject: {
+    type: String,
+    default: null,
+  },
+  matchMinNumber: {
+    type: Number,
+    default: null,
   },
   courses: [RequiredCourseSchema],
 }, { _id: false })

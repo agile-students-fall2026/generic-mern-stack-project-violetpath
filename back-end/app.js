@@ -13,6 +13,7 @@ import Major from './models/Major.js'
 import Course from './models/Course.js'
 import TargetGPA from './models/TargetGPA.js'
 import { loadRequirementsForUser } from './requirementsFromDB.js'
+import { checkProgramsForUser } from './requirementsEvaluator.js'
 import StudentCourse from './models/StudentCourse.js'
 import DegreeRequirement from './models/DegreeRequirement.js'
 import {
@@ -341,6 +342,22 @@ app.post('/declaration', requireLogin, async (req, res) => {
     message: 'Declaration received',
     declaration: body,
   })
+})
+
+// check the logged-in student's major and minor against their requirement rules
+app.get('/degree/check', requireLogin, async (req, res) => {
+  try {
+    const result = await checkProgramsForUser(req.user)
+    if (!result.major) {
+      res.status(404).json({ error: 'Degree requirements not found' })
+      return
+    }
+    res.status(200).json(result)
+  }
+  catch (err) {
+    console.error(`Error checking degree requirements: ${err}`)
+    res.status(500).json({ error: 'Error checking degree requirements' })
+  }
 })
 
 // Degree Progress GPA Backend
