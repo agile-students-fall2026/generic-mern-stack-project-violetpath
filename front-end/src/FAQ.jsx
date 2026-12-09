@@ -70,10 +70,13 @@ function FAQ() {
         <p>Still need help?</p>
 
         <div className ="faq-support-buttons">
-          <Link to="/contact" className="faq-outline">
-          Contact Support
-          </Link>
-
+          <button 
+           type="button"
+           className="faq-outline"
+           onClick={() => alert("Please email us at supportvioletpath@gmail.com")}
+          >
+          Contact support 
+          </button>
           <Link to ="/" className="faq-home">
            Home
           </Link>
