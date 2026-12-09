@@ -171,13 +171,13 @@ function DepartmentContact () {
         <section className="contact-support-section">
           <h2>Contact Support </h2>
           <div className="contact-card">
-            <p>Contact the Violet Path team if you need additional help.</p>
-            <a
-              href="mailto:js15678@nyu.edu?subject=Violet%20Path%20Support"
-              className="contact-support-button"
+            <button
+            type="button"
+            onClick={() => alert("Please email us at supportvioletpath@gmail.com")}
             >
               Contact Support
-            </a>
+            </button>
+          
           </div>
         </section>
         <Link to="/" className="contact-home-button">
