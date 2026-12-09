@@ -249,24 +249,21 @@ function CoursesSearch() {
                   {courseFormError && (
                     <p>{courseFormError}</p>
                   )}
-
-                  <button
-                    type="submit"
-                    disabled={savingCourse}
-                  >
-                    {savingCourse ? 'Saving...' : 'Save Course'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCourse(null)
-                      setCourseFormError('')
-                    }}
-                    disabled={savingCourse}
-                  >
-                    Cancel
-                  </button>
+                  <div className="course-edit-actions">
+                    <button type="submit" disabled={savingCourse}>
+                      {savingCourse ? 'Saving...' : 'Save Course'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCourse(null)
+                        setCourseFormError('')
+                      }}
+                      disabled={savingCourse}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </form>
               )}
             </div>

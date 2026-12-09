@@ -233,3 +233,17 @@
       grid-template-columns: 1fr;
     }
   }
+
+.course-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.course-edit-actions button {
+  width: 130px;
+  min-width: 0;
+  flex: none;
+}
