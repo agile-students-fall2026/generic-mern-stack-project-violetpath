@@ -1,12 +1,32 @@
 [
     {
         "department": "Computer Science",
-        "phone":"",
-        "website": "http://cs.nyu.edu/"
+        "website": "https://cs.nyu.edu/",
+        "phone":"212-998-3010"
     },
     {
         "department": "Data Science",
-        "phone":"",
-        "website": "http://cds.nyu.edu/"
+        "website": "https://cds.nyu.edu/",
+        "phone":"Not available"
+        
+    },
+    {
+        "department": "Mathematics",
+        "phone":"212-998-3009",
+        "website": "https://math.nyu.edu/dynamic/about/contact-us/"
+    },
+    {
+        "department": "Economics",
+        "website": "https://as.nyu.edu/departments/econ.html",
+        "phone":"Not available"
+        
+    },
+    {
+        "department": "Psychology",
+        "website": "https://as.nyu.edu/psychology/",
+        "phone":"Not available"
+       
     }
+    
+
 ]

@@ -47,6 +47,15 @@ const UserSchema = new Schema({
     type: String,
     default: '',
   },
+  advisorName: {
+    type: String,
+    default:'',
+
+  },
+  advisorEmail: {
+    type:String, 
+    default:'',
+  },
 })
 
 // hash the password before the user is saved
