@@ -171,8 +171,10 @@ function DepartmentContact () {
         <section className="contact-support-section">
           <h2>Contact Support </h2>
           <div className="contact-card">
+            <p>Contact violet path team if you need help</p>
             <button
             type="button"
+            className = "contact-support-button"
             onClick={() => alert("Please email us at supportvioletpath@gmail.com")}
             >
               Contact Support
