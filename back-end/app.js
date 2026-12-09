@@ -262,7 +262,65 @@ catch {
   })
 }
 })
-app.get('/api/departments', async (req,res) => {
+app.get('/api/advisor', requireLogin, async (req,res) => {
+  try {
+    res.status(200).json({
+      advisorName:req.user.advisorName || '',
+      advisorEmail: req.user.advisorEmail || '',
+    })
+  }
+  catch (err) {
+    res.status(500).json({
+      error: 'Could not load advisor information',
+    })
+  }
+})
+app.put('/api/advisor',requireLogin, async (req,res) => {
+  const { advisorName, advisorEmail } = req.body
+  if (
+    typeof advisorName !== 'string' ||
+    typeof advisorEmail !== 'string' ||
+    !advisorName.trim() ||
+    !advisorEmail.trim() ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(advisorEmail.trim())
+  ) {
+    return res.status(400).json({
+      error: 'Invalid advisor information',
+    })
+  }
+  try{
+    req.user.advisorName = advisorName.trim()
+    req.user.advisorEmail = advisorEmail.trim()
+    await req.user.save()
+    res.status(200).json({
+      message: 'Advisor information added successfully',
+      advisorName: req.user.advisorName,
+      advisorEmail:req.user.advisorEmail,
+    })
+  }
+  catch(err) {
+    res.status(500).json({
+      error: 'Could not save advisor information'
+    })
+  }
+})
+app.delete('/api/advisor', requireLogin, async (req, res)=> {
+  try{
+    req.user.advisorName = ''
+    req.user.advisorEmail = ''
+    await req.user.save()
+    res.status(200).json({
+      message: 'Advisor information deleted',
+
+    })
+  }
+  catch(err) {
+    res.status(500).json({
+      error: 'Could not delete advisor information'
+    })
+  }
+})
+app.get('/api/departments', async(req, res) => {
   try {
     const departments = await DepartmentContact.find().sort({_id:1}).exec()
 
