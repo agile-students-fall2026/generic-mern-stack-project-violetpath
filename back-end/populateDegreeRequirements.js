@@ -22,6 +22,7 @@ const populateDegreeRequirements = async () => {
       {
         program: 'major',
         name: requirements.major.name,
+        creditsRequired: requirements.major.creditsTaken + requirements.major.creditsLeft,
         groups: requirements.major.groups.map(group => ({
           name: group.name,
           courses: group.courses.map(course => ({
@@ -32,12 +33,41 @@ const populateDegreeRequirements = async () => {
         })),
       },
     ]
+        programs.push({
+      program: 'core',
+      name: requirements.core.name,
+      creditsRequired: requirements.core.creditsTaken + requirements.core.creditsLeft,
+      groups: requirements.core.groups.map(group => ({
+        name: group.name,
+        courses: group.courses.map(course => ({
+          code: course.code,
+          title: course.title,
+          credits: course.credits,
+        })),
+      })),
+    })
 
+    programs.push({
+      program: 'generalElectives',
+      name: requirements.generalElectives.name,
+      creditsRequired: requirements.generalElectives.creditsTaken + requirements.generalElectives.creditsLeft,
+      groups: [
+        {
+          name: requirements.generalElectives.name,
+          courses: requirements.generalElectives.courses.map(course => ({
+            code: course.code,
+            title: course.title,
+            credits: course.credits,
+          })),
+        },
+      ],
+    })
     // add minor requirements
     for (const minor of requirements.minorDetails) {
       programs.push({
         program: 'minor',
         name: minor.name,
+        creditsRequired: minor.creditsTaken + minor.creditsLeft,
         groups: [
           {
             name: `${minor.name} Courses`,

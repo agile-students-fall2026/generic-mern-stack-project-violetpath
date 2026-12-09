@@ -33,7 +33,7 @@ const DegreeRequirementSchema = new Schema({
   program: {
     type: String,
     required: true,
-    enum: ['major', 'minor'],
+    enum: ['major', 'minor', 'core', 'generalElectives'],
   },
   name: {
     type: String,
@@ -43,6 +43,10 @@ const DegreeRequirementSchema = new Schema({
   coursesRequired: {
     type: Number,
     default: null,
+  },
+  creditsRequired: {
+    type: Number,
+    required: true,
   },
   groups: [RequirementGroupSchema],
 })

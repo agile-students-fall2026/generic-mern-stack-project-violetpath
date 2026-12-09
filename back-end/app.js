@@ -12,6 +12,7 @@ import authenticationRouter from './routes/authentication-routes.js'
 import Major from './models/Major.js'
 import Course from './models/Course.js'
 import TargetGPA from './models/TargetGPA.js'
+import { loadRequirementsForUser } from './requirementsFromDB.js'
 import StudentCourse from './models/StudentCourse.js'
 import DegreeRequirement from './models/DegreeRequirement.js'
 import {
@@ -418,20 +419,16 @@ app.get('/degree-progress/gpa', requireLogin, async (req, res) => {
 })
 
 // Calculate graduation credit requirements
-app.get('/degree/graduation', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
+app.get('/degree/graduation', requireLogin, async (req, res) => {
+  const requirements = await loadRequirementsForUser(req.user)
+  if (!requirements) {
+    return res.status(404).json({ error: 'Graduation data not found' })
+  }
   const graduation = calculateGraduationCheck(requirements)
-
-  const student = JSON.parse(
-    fs.readFileSync(
-      path.join(__dirname, 'mock-data', 'student.json'),
-      'utf8'
-    )
-  )
 
   res.status(200).json({
     ...graduation,
-    term: student.expectedGraduation
+    term: req.user.expectedGraduation
   })
 })
 
@@ -522,16 +519,22 @@ app.put('/student-information', requireLogin, async (req, res) => {
 })
 
 // send the degree requirements to the front end
-app.get('/degree/requirements', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
+app.get('/degree/requirements', requireLogin, async (req, res) => {
+  const requirements = await loadRequirementsForUser(req.user)
+  if (!requirements) {
+    return res.status(404).json({ error: 'Degree requirements not found' })
+  }
   const result = calculateDegreeRequirements(requirements)
 
   res.status(200).json(result)
 })
 
 // send in-progress courses to the front end
-app.get('/degree/progress/courses', requireLogin, (req, res) => {
-  const requirements = loadRequirements()
+app.get('/degree/progress/courses', requireLogin, async (req, res) => {
+  const requirements = await loadRequirementsForUser(req.user)
+  if (!requirements) {
+    return res.status(404).json({ error: 'Degree requirements not found' })
+  }
   const courses = getInProgressCourses(requirements)
 
   res.status(200).json({
