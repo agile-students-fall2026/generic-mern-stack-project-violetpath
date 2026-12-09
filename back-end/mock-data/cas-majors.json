@@ -1,0 +1,13 @@
+[
+  { "program": "major", "name": "Mathematics", "creditsRequired": 52, "groups": [] },
+  { "program": "major", "name": "Data Science", "creditsRequired": 56, "groups": [] },
+  { "program": "major", "name": "Computer and Data Science", "creditsRequired": 72, "groups": [] },
+  { "program": "major", "name": "Economics", "creditsRequired": 40, "groups": [] },
+  { "program": "major", "name": "Psychology", "creditsRequired": 40, "groups": [] },
+  { "program": "major", "name": "Biology", "creditsRequired": 70, "groups": [] },
+  { "program": "major", "name": "English", "creditsRequired": 40, "groups": [] },
+  { "program": "major", "name": "Politics", "creditsRequired": 40, "groups": [] },
+  { "program": "major", "name": "Journalism", "creditsRequired": 32, "groups": [] },
+  { "program": "major", "name": "Neural Science", "creditsRequired": 63, "groups": [] },
+  { "program": "major", "name": "Physics", "creditsRequired": 55, "groups": [] }
+]

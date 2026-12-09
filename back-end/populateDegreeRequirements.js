@@ -81,6 +81,15 @@ const populateDegreeRequirements = async () => {
       })
     }
 
+    // add the majors from cas-majors.json
+    const casMajors = JSON.parse(
+      fs.readFileSync(
+        new URL('./mock-data/cas-majors.json', import.meta.url),
+        'utf8'
+      )
+    )
+    programs.push(...casMajors)
+
     for (const data of programs) {
       // check whether the program already exists
       const existing = await DegreeRequirement.findOne({
