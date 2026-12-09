@@ -86,6 +86,11 @@ const ChangePassword = () => {
           <div>
             <button type="submit" className="button button-primary">Confirm</button>
           </div>
+
+        </div>
+
+        <div className="auth-links">
+          <button type="button" onClick={() => navigate("/")} className="button button-secondary">Home</button>
         </div>
       </form>
     </main>
