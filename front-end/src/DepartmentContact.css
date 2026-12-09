@@ -140,3 +140,42 @@
 .contact-advisor-form input:focus {
   outline:2px solid #57068C;
 }
+
+.contact-support-section {
+  margin-top:30px;
+  margin-bottom:30px;
+}
+.contact-support-section h2{
+  font-size:24px;
+  font-style:normal;
+  font-weight:700;
+  margin :0 ;
+  margin-bottom: 15px;
+}
+.contact-support-button {
+  display: inline-block;
+  background: #57068C;
+  color: #FFFFFF;
+  font-size:15px;
+  border:none;
+  border-radius: 10px;
+  padding:12px 20px;
+  cursor: pointer;
+  text-decoration:none;
+}
+.contact-support-button:hover {
+  background:#000000;
+  color: #FFFFFF;
+}
+.contact-support-section p {
+  font-size:15px;
+  margin:0;
+  margin-bottom:15px;
+}
+.contact-card-buttons .contact-delete-button{
+  background:#C62828;
+  color: #FFFFFF;
+}
+.contact-card-buttons .contact-delete-button:hover{
+  background: #8E0000;
+}
