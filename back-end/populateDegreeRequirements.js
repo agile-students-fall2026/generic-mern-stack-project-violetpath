@@ -81,15 +81,6 @@ const populateDegreeRequirements = async () => {
       })
     }
 
-    // add the majors from cas-majors.json
-    const casMajors = JSON.parse(
-      fs.readFileSync(
-        new URL('./mock-data/cas-majors.json', import.meta.url),
-        'utf8'
-      )
-    )
-    programs.push(...casMajors)
-
     for (const data of programs) {
       // check whether the program already exists
       const existing = await DegreeRequirement.findOne({
@@ -97,13 +88,13 @@ const populateDegreeRequirements = async () => {
         name: data.name,
       }).exec()
 
-      // update the record if it exists, otherwise create it
-      await DegreeRequirement.findOneAndUpdate(
-        { program: data.program, name: data.name },
-        data,
-        { upsert: true }
-      ).exec()
-      console.log(`${data.name}: Saved`)
+      if (existing) {
+        console.log(`${data.name}: Already exists`)
+      }
+      else {
+        await new DegreeRequirement(data).save()
+        console.log(`${data.name}: Saved`)
+      }
     }
 
     console.log('Degree requirement data populated successfully')
