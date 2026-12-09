@@ -5,9 +5,35 @@ import app from '../app.js'
 import {
   calculateDegreeRequirements
 } from '../gpaCalculator.js'
+import { fakeStudent, tokenFor, useFakeDatabase, restoreModels } from './helpers/fake-data.js'
 
 chai.use(chaiHttp)
 chai.should()
+
+// ranks course statuses so a completed course wins over an in-progress or not-started copy
+function statusRank(status) {
+  return { completed: 3, 'in-progress': 2, 'not-started': 1 }[status] ?? 0
+}
+
+// removes the id fields, which the database route does not return
+function withoutIds(value) {
+  return JSON.parse(JSON.stringify(value, (key, val) => (key === 'id' ? undefined : val)))
+}
+
+// turns the mock requirements into student course records, using each course's status
+function allCourses(requirements) {
+  return [
+    ...requirements.major.groups.flatMap(group => group.courses),
+    ...requirements.core.groups.flatMap(group => group.courses),
+    ...requirements.generalElectives.courses,
+    ...requirements.minorDetails.flatMap(minor => minor.courses),
+  ]
+    .map(course => ({ courseCode: course.code, status: course.status, grade: course.grade }))
+    // the mock data lists some courses more than once, so keep the most advanced status
+    .sort((a, b) => statusRank(b.status) - statusRank(a.status))
+    // keep only one record for each course, since the database holds one record per course
+    .filter((course, index, all) => all.findIndex(c => c.courseCode === course.courseCode) === index)
+}
 
 describe('GET /degree/requirements', () => {
   let response
@@ -21,10 +47,18 @@ describe('GET /degree/requirements', () => {
       )
     )
 
-    expected = calculateDegreeRequirements(requirements)
+    expected = withoutIds(calculateDegreeRequirements(requirements))
+
+    const student = fakeStudent()
+    useFakeDatabase(student, allCourses(requirements))
 
     response = await request.execute(app)
       .get('/degree/requirements')
+      .set('Authorization', `jwt ${tokenFor(student)}`)
+  })
+
+  after(() => {
+    restoreModels()
   })
 
   it('should respond with HTTP 200 and an object', () => {

@@ -5,9 +5,33 @@ import app from '../app.js'
 import {
   calculateGraduationCheck
 } from '../gpaCalculator.js'
+import { fakeStudent, tokenFor, useFakeDatabase, restoreModels } from './helpers/fake-data.js'
 
 chai.use(chaiHttp)
 chai.should()
+
+// ranks course statuses so a completed course wins over an in-progress or not-started copy
+function statusRank(status) {
+  return { completed: 3, 'in-progress': 2, 'not-started': 1 }[status] ?? 0
+}
+
+// removes the id fields, which the database route does not return
+function withoutIds(value) {
+  return JSON.parse(JSON.stringify(value, (key, val) => (key === 'id' ? undefined : val)))
+}
+
+// turns the mock requirements into student course records, keeping one record per course
+function allCourses(requirements) {
+  return [
+    ...requirements.major.groups.flatMap(group => group.courses),
+    ...requirements.core.groups.flatMap(group => group.courses),
+    ...requirements.generalElectives.courses,
+    ...requirements.minorDetails.flatMap(minor => minor.courses),
+  ]
+    .map(course => ({ courseCode: course.code, status: course.status, grade: course.grade, credits: course.credits }))
+    .sort((a, b) => statusRank(b.status) - statusRank(a.status))
+    .filter((course, index, all) => all.findIndex(c => c.courseCode === course.courseCode) === index)
+}
 
 describe('GET /degree/graduation', () => {
   let response
@@ -22,17 +46,18 @@ describe('GET /degree/graduation', () => {
       )
     )
 
-    student = JSON.parse(
-      fs.readFileSync(
-        new URL('../mock-data/student.json', import.meta.url),
-        'utf8'
-      )
-    )
+    student = fakeStudent()
+    useFakeDatabase(student, allCourses(requirements))
 
-    expected = calculateGraduationCheck(requirements)
+    expected = withoutIds(calculateGraduationCheck(requirements))
 
     response = await request.execute(app)
       .get('/degree/graduation')
+      .set('Authorization', `jwt ${tokenFor(student)}`)
+  })
+
+  after(() => {
+    restoreModels()
   })
 
   it('should respond with HTTP 200 and an object', () => {
@@ -78,6 +103,7 @@ describe('GET /degree/graduation', () => {
   it('should use the same credits as the GPA API', async () => {
     const gpaResponse = await request.execute(app)
       .get('/degree-progress/gpa')
+      .set('Authorization', `jwt ${tokenFor(student)}`)
 
     gpaResponse.should.have.status(200)
 
