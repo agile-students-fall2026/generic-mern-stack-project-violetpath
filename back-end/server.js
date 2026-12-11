@@ -6,7 +6,7 @@ import { connectDB } from './db.js'
 import mongoose from 'mongoose'
 
 // which port to listen for HTTP(S) requests
-const port = 3000
+const port = process.env.PORT || 3000
 
 let listener
 

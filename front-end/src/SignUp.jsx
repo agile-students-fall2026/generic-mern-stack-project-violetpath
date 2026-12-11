@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import api from '../api'
 import './SignUp.css'
 
 const SignUp = () => {
@@ -15,12 +15,13 @@ const SignUp = () => {
 
   // load the list of majors from the database
   useEffect(() => {
-    axios.get('http://localhost:3000/majors')
-      .then(response => setMajors(response.data.majors))
+    axios
+      .get('/majors')
+      .then((response) => setMajors(response.data.majors))
       .catch(() => setError('Could not load majors'))
   }, [])
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault() // prevent the default browser form submission stuff
     setError('')
 
@@ -32,8 +33,7 @@ const SignUp = () => {
 
     try {
       // send the request to the server api to authenticate
-      const response = await axios.post(
-        'http://localhost:3000/signup', {
+      const response = await api.post('/signup', {
         email,
         password,
         major,
@@ -47,68 +47,74 @@ const SignUp = () => {
   }
 
   return (
-    <main className="SignUp">
+    <main className='SignUp'>
       <form onSubmit={handleSubmit}>
         <h2>Sign Up</h2>
-        <div className="frame">
-          <div className="formField">
+        <div className='frame'>
+          <div className='formField'>
             <input
-              id="email_field"
-              type="email"
-              placeholder="Email"
+              id='email_field'
+              type='email'
+              placeholder='Email'
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
- 
-          <div className="formField">
+
+          <div className='formField'>
             <br />
             <input
-              id="password_field"
-              type="password"
-              placeholder="Password"
+              id='password_field'
+              type='password'
+              placeholder='Password'
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
- 
-          <div className="formField">
+
+          <div className='formField'>
             <br />
             <input
-              id="confirm_password_field"
-              type="password"
-              placeholder="Confirm Password"
+              id='confirm_password_field'
+              type='password'
+              placeholder='Confirm Password'
               value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
- 
-          <div className="formField">
+
+          <div className='formField'>
             <br />
             <select
-              id="major_field"
+              id='major_field'
               value={major}
-              onChange={e => setMajor(e.target.value)}
+              onChange={(e) => setMajor(e.target.value)}
             >
-              <option value="">Select your major</option>
-              {majors.map(m => (
-                <option key={m} value={m}>{m}</option>
+              <option value=''>Select your major</option>
+              {majors.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
               ))}
             </select>
           </div>
- 
+
           {error && (
             <div>
-              <p className="signup-error">{error}</p>
+              <p className='signup-error'>{error}</p>
             </div>
           )}
- 
+
           <div>
-            <button type="submit" className="button button-primary">Submit</button>
+            <button type='submit' className='button button-primary'>
+              Submit
+            </button>
           </div>
         </div>
-        <div className="auth-links">
-          <Link to="/login" className="text-link">Already have an account? Log In</Link>
+        <div className='auth-links'>
+          <Link to='/login' className='text-link'>
+            Already have an account? Log In
+          </Link>
         </div>
       </form>
     </main>

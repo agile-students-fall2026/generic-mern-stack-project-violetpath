@@ -22,7 +22,7 @@ import {
   calculateStudentGPASummary,
   calculateDegreeRequirements,
   getInProgressCourses,
-  calculateGraduationCheck
+  calculateGraduationCheck,
 } from './gpaCalculator.js'
 
 const app = express() // instantiate an Express object
@@ -39,7 +39,7 @@ import morgan from 'morgan' // middleware for nice logging of incoming HTTP requ
 // use the morgan middleware to log all incoming http requests
 app.use(morgan('dev'))
 
-app.use(cors())
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
@@ -67,8 +67,7 @@ app.get('/target-gpa', requireLogin, async (req, res) => {
       targetGPA: target.targetGPA,
       futureCredits: target.futureCredits,
     })
-  }
-  catch (err) {
+  } catch (err) {
     console.error(`Error looking up target GPA: ${err}`)
     res.status(500).json({
       error: 'Error looking up target GPA in database',
@@ -108,8 +107,7 @@ app.put('/target-gpa', requireLogin, async (req, res) => {
       target.targetGPA = targetGPA
       target.futureCredits = futureCredits
       await target.save()
-    }
-    else {
+    } else {
       // create target GPA data for the student
       target = await new TargetGPA({
         userId: req.user._id,
@@ -122,8 +120,7 @@ app.put('/target-gpa', requireLogin, async (req, res) => {
       targetGPA: target.targetGPA,
       futureCredits: target.futureCredits,
     })
-  }
-  catch (err) {
+  } catch (err) {
     console.error(`Failed to save target GPA: ${err}`)
     res.status(500).json({
       error: 'Error saving target GPA to database',
@@ -131,18 +128,15 @@ app.put('/target-gpa', requireLogin, async (req, res) => {
   }
 })
 
- // Target GPA Validation + Calculation API
+// Target GPA Validation + Calculation API
 app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
   const targetGPA = req.body.targetGPA
   const futureCredits = req.body.futureCredits
 
   // Check for missing inputs
-  if (
-    targetGPA === undefined ||
-    futureCredits === undefined
-  ) {
+  if (targetGPA === undefined || futureCredits === undefined) {
     return res.status(400).json({
-      error: 'Missing required GPA or credit information'
+      error: 'Missing required GPA or credit information',
     })
   }
 
@@ -154,21 +148,21 @@ app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
     !Number.isFinite(futureCredits)
   ) {
     return res.status(400).json({
-      error: 'All inputs must be valid numbers'
+      error: 'All inputs must be valid numbers',
     })
   }
 
   // Validate GPA range
   if (targetGPA < 0 || targetGPA > 4) {
     return res.status(400).json({
-      error: 'GPA must be between 0 and 4'
+      error: 'GPA must be between 0 and 4',
     })
   }
 
   // Validate future credits
   if (futureCredits < 1) {
     return res.status(400).json({
-      error: 'Future credits must be at least one'
+      error: 'Future credits must be at least one',
     })
   }
 
@@ -178,7 +172,7 @@ app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
       userId: req.user._id,
     }).exec()
 
-    const courses = studentCourses.map(course => ({
+    const courses = studentCourses.map((course) => ({
       code: course.courseCode,
       credits: course.credits,
       status: course.status,
@@ -194,14 +188,12 @@ app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
     // Calculate required GPA
     const totalCredits = completedCredits + futureCredits
 
-    const requiredGPA = (
-      targetGPA * totalCredits -
-      currentGPA * completedCredits
-    ) / futureCredits
+    const requiredGPA =
+      (targetGPA * totalCredits - currentGPA * completedCredits) / futureCredits
 
     if (!Number.isFinite(requiredGPA)) {
       return res.status(400).json({
-        error: 'Invalid credit values'
+        error: 'Invalid credit values',
       })
     }
 
@@ -215,8 +207,7 @@ app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
 
     if (achievable && Number.isInteger(numCourses)) {
       numA = Math.ceil(
-        ((requiredGPA - 3.667) * numCourses) /
-        (4 - 3.667) - 1e-9
+        ((requiredGPA - 3.667) * numCourses) / (4 - 3.667) - 1e-9,
       )
 
       if (numA < 0) {
@@ -234,49 +225,46 @@ app.post('/calculate-target-gpa', requireLogin, async (req, res) => {
       requiredGPA: Number(Math.max(0, requiredGPA).toFixed(2)),
       achievable: achievable,
       numA: numA,
-      numAMinus: numAMinus
+      numAMinus: numAMinus,
     })
-  }
-  catch (err) {
+  } catch (err) {
     console.error(`Error calculating target GPA: ${err}`)
 
     return res.status(500).json({
-      error: 'Error calculating target GPA from database'
+      error: 'Error calculating target GPA from database',
     })
   }
 })
-
-
 
 //implement search API
-app.get('/api/faqs', async(req,res)=> {
+app.get('/api/faqs', async (req, res) => {
   try {
-    const faqs = await FAQ.find().sort({ _id:1}).exec()
-    res.status(200).json(faqs.map(faq => ({
-      question: faq.question,
-      answer: faq.answer,
-})))
-}
-catch {
-  res.status(500).json({
-    error: 'Could not load FAQ information'
-  })
-}
-})
-app.get('/api/advisor', requireLogin, async (req,res) => {
-  try {
-    res.status(200).json({
-      advisorName:req.user.advisorName || '',
-      advisorEmail: req.user.advisorEmail || '',
+    const faqs = await FAQ.find().sort({ _id: 1 }).exec()
+    res.status(200).json(
+      faqs.map((faq) => ({
+        question: faq.question,
+        answer: faq.answer,
+      })),
+    )
+  } catch {
+    res.status(500).json({
+      error: 'Could not load FAQ information',
     })
   }
-  catch (err) {
+})
+app.get('/api/advisor', requireLogin, async (req, res) => {
+  try {
+    res.status(200).json({
+      advisorName: req.user.advisorName || '',
+      advisorEmail: req.user.advisorEmail || '',
+    })
+  } catch (err) {
     res.status(500).json({
       error: 'Could not load advisor information',
     })
   }
 })
-app.put('/api/advisor',requireLogin, async (req,res) => {
+app.put('/api/advisor', requireLogin, async (req, res) => {
   const { advisorName, advisorEmail } = req.body
   if (
     typeof advisorName !== 'string' ||
@@ -289,51 +277,49 @@ app.put('/api/advisor',requireLogin, async (req,res) => {
       error: 'Invalid advisor information',
     })
   }
-  try{
+  try {
     req.user.advisorName = advisorName.trim()
     req.user.advisorEmail = advisorEmail.trim()
     await req.user.save()
     res.status(200).json({
       message: 'Advisor information added successfully',
       advisorName: req.user.advisorName,
-      advisorEmail:req.user.advisorEmail,
+      advisorEmail: req.user.advisorEmail,
     })
-  }
-  catch(err) {
+  } catch (err) {
     res.status(500).json({
-      error: 'Could not save advisor information'
+      error: 'Could not save advisor information',
     })
   }
 })
-app.delete('/api/advisor', requireLogin, async (req, res)=> {
-  try{
+app.delete('/api/advisor', requireLogin, async (req, res) => {
+  try {
     req.user.advisorName = ''
     req.user.advisorEmail = ''
     await req.user.save()
     res.status(200).json({
       message: 'Advisor information deleted',
-
     })
-  }
-  catch(err) {
+  } catch (err) {
     res.status(500).json({
-      error: 'Could not delete advisor information'
+      error: 'Could not delete advisor information',
     })
   }
 })
-app.get('/api/departments', async(req, res) => {
+app.get('/api/departments', async (req, res) => {
   try {
-    const departments = await DepartmentContact.find().sort({_id:1}).exec()
+    const departments = await DepartmentContact.find().sort({ _id: 1 }).exec()
 
-    res.status(200).json(departments.map(department => ({
-      department:department.department,
-      website:department.website,
-      phone:department.phone,
-    })))
-  }
-  catch {
+    res.status(200).json(
+      departments.map((department) => ({
+        department: department.department,
+        website: department.website,
+        phone: department.phone,
+      })),
+    )
+  } catch {
     res.status(500).json({
-      error:'Could not load department contact information'
+      error: 'Could not load department contact information',
     })
   }
 })
@@ -341,16 +327,14 @@ app.get('/majors', async (req, res) => {
   try {
     const majors = await Major.find().sort({ _id: 1 }).exec() // in the order they were added
     res.status(200).json({
-      majors: majors.map(major => major.name)
+      majors: majors.map((major) => major.name),
     })
-  }
-  catch {
+  } catch {
     res.status(500).json({
-      error: 'Could not load majors'
+      error: 'Could not load majors',
     })
   }
 })
-
 
 // returns true if a value is missing or only spaces
 const isBlank = (value) => !value || String(value).trim() === ''
@@ -360,11 +344,11 @@ app.get('/declaration', requireLogin, async (req, res) => {
     const majors = await Major.find().sort({ _id: 1 }).exec()
     res.status(200).json({
       currentMajor: req.user.major,
-      majors: majors.map(major => major.name)
+      majors: majors.map((major) => major.name),
     })
   } catch {
     res.status(500).json({
-      error: 'Could not load majors'
+      error: 'Could not load majors',
     })
   }
 })
@@ -373,8 +357,8 @@ app.get('/declaration', requireLogin, async (req, res) => {
 app.post('/declaration', requireLogin, async (req, res) => {
   const body = req.body ?? {}
   const { major } = body
-  const missing = ['major', 'date', 'reason', 'signature'].filter(
-    (field) => isBlank(body[field])
+  const missing = ['major', 'date', 'reason', 'signature'].filter((field) =>
+    isBlank(body[field]),
   )
   if (missing.length > 0) {
     res.status(400).json({
@@ -411,8 +395,7 @@ app.get('/degree/check', requireLogin, async (req, res) => {
       return
     }
     res.status(200).json(result)
-  }
-  catch (err) {
+  } catch (err) {
     console.error(`Error checking degree requirements: ${err}`)
     res.status(500).json({ error: 'Error checking degree requirements' })
   }
@@ -420,7 +403,10 @@ app.get('/degree/check', requireLogin, async (req, res) => {
 
 // Degree Progress GPA Backend
 const loadRequirements = () => {
-  const data = fs.readFileSync(path.join(__dirname, 'mock-data', 'requirements.json'), 'utf8')
+  const data = fs.readFileSync(
+    path.join(__dirname, 'mock-data', 'requirements.json'),
+    'utf8',
+  )
   return JSON.parse(data)
 }
 
@@ -430,7 +416,7 @@ app.get('/degree-progress/gpa', requireLogin, async (req, res) => {
       userId: req.user._id,
     }).exec()
 
-    const courses = studentCourses.map(course => ({
+    const courses = studentCourses.map((course) => ({
       code: course.courseCode,
       credits: course.credits,
       status: course.status,
@@ -473,19 +459,14 @@ app.get('/degree-progress/gpa', requireLogin, async (req, res) => {
       }
     }
 
-    const summary = calculateStudentGPASummary(
-      courses,
-      majorCodes,
-      minorCodes
-    )
+    const summary = calculateStudentGPASummary(courses, majorCodes, minorCodes)
 
     res.status(200).json({
       ...summary,
       major: major,
       minors: minor && minor !== 'None' ? [minor] : [],
     })
-  }
-  catch (err) {
+  } catch (err) {
     console.error(`Error looking up student GPA: ${err}`)
     res.status(500).json({
       error: 'Error looking up student GPA in database',
@@ -503,7 +484,7 @@ app.get('/degree/graduation', requireLogin, async (req, res) => {
 
   res.status(200).json({
     ...graduation,
-    term: req.user.expectedGraduation
+    term: req.user.expectedGraduation,
   })
 })
 
@@ -518,7 +499,7 @@ app.get('/student-information', requireLogin, (req, res) => {
     universityId: user.universityId,
     major: user.major,
     minor: user.minor,
-    expectedGraduation: user.expectedGraduation
+    expectedGraduation: user.expectedGraduation,
   })
 })
 
@@ -533,45 +514,45 @@ app.put('/student-information', requireLogin, async (req, res) => {
     'universityId',
     'major',
     'minor',
-    'expectedGraduation'
+    'expectedGraduation',
   ]
 
   for (const field of fields) {
     if (typeof data[field] !== 'string' || !data[field].trim()) {
       return res.status(400).json({
-        error: 'Invalid student information'
+        error: 'Invalid student information',
       })
     }
   }
   // make sure the major is one of the majors in declaration.json
-    try {
+  try {
     if (!(await Major.exists({ name: data.major.trim() }))) {
       return res.status(400).json({ error: 'Unknown major' })
     }
   } catch {
     return res.status(500).json({ error: 'Could not check major' })
   }
-    // check the student ID: letters followed by exactly 4 numbers
+  // check the student ID: letters followed by exactly 4 numbers
   if (!/^[A-Za-z]+\d{4}$/.test(data.studentId.trim())) {
     return res.status(400).json({
-      error: 'Invalid student ID'
+      error: 'Invalid student ID',
     })
   }
 
   // check the university ID: the letter N followed by exactly 8 numbers
   if (!/^N\d{8}$/.test(data.universityId.trim())) {
     return res.status(400).json({
-      error: 'Invalid university ID'
+      error: 'Invalid university ID',
     })
   }
 
   // check expected graduation: Spring or Fall, a space, then a 4-digit year
   if (!/^(Spring|Fall) \d{4}$/.test(data.expectedGraduation.trim())) {
     return res.status(400).json({
-      error: 'Invalid expected graduation'
+      error: 'Invalid expected graduation',
     })
   }
-  
+
   const student = {}
   for (const field of fields) {
     student[field] = data[field].trim()
@@ -583,12 +564,12 @@ app.put('/student-information', requireLogin, async (req, res) => {
 
     res.status(200).json({
       message: 'Student information saved',
-      student: student
+      student: student,
     })
   } catch (err) {
     console.error(err)
     res.status(500).json({
-      error: 'Could not save student information'
+      error: 'Could not save student information',
     })
   }
 })
@@ -613,7 +594,7 @@ app.get('/degree/progress/courses', requireLogin, async (req, res) => {
   const courses = getInProgressCourses(requirements)
 
   res.status(200).json({
-    courses: courses
+    courses: courses,
   })
 })
 
@@ -621,19 +602,20 @@ app.get('/api/courses', async (req, res) => {
   try {
     const courses = await Course.find().sort({ _id: 1 }).exec()
 
-    res.status(200).json(courses.map(course => ({
-      code: course.code,
-      name: course.name,
-      career: course.career,
-      school: course.school,
-      format: course.format,
-      description: course.description,
-      prerequisite: course.prerequisite,
-    })))
-  }
-  catch {
+    res.status(200).json(
+      courses.map((course) => ({
+        code: course.code,
+        name: course.name,
+        career: course.career,
+        school: course.school,
+        format: course.format,
+        description: course.description,
+        prerequisite: course.prerequisite,
+      })),
+    )
+  } catch {
     res.status(500).json({
-      error: 'Could not load course information'
+      error: 'Could not load course information',
     })
   }
 })
@@ -641,21 +623,23 @@ app.get('/api/courses', async (req, res) => {
 app.get('/student-courses', requireLogin, async (req, res) => {
   try {
     const studentCourses = await StudentCourse.find({
-      userId: req.user._id
+      userId: req.user._id,
     }).exec()
 
-    res.status(200).json(studentCourses.map(course => ({
-      id: course._id,
-      courseCode: course.courseCode,
-      credits: course.credits,
-      term: course.term,
-      status: course.status,
-      grade: course.grade
-    })))
+    res.status(200).json(
+      studentCourses.map((course) => ({
+        id: course._id,
+        courseCode: course.courseCode,
+        credits: course.credits,
+        term: course.term,
+        status: course.status,
+        grade: course.grade,
+      })),
+    )
   } catch (err) {
     console.error(err)
     res.status(500).json({
-      error: 'Could not load student courses'
+      error: 'Could not load student courses',
     })
   }
 })
@@ -665,7 +649,8 @@ app.post('/student-courses', requireLogin, async (req, res) => {
 
   const code = typeof courseCode === 'string' ? courseCode.trim() : ''
   const selectedTerm = typeof term === 'string' ? term.trim() : ''
-  const selectedGrade = typeof grade === 'string' ? grade.trim().toUpperCase() : ''
+  const selectedGrade =
+    typeof grade === 'string' ? grade.trim().toUpperCase() : ''
   const validStatuses = ['completed', 'in-progress', 'not-started']
   const validGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F']
 
@@ -693,7 +678,7 @@ app.post('/student-courses', requireLogin, async (req, res) => {
 
     const existing = await StudentCourse.findOne({
       userId: req.user._id,
-      courseCode: code
+      courseCode: code,
     }).exec()
 
     if (existing) {
@@ -706,12 +691,12 @@ app.post('/student-courses', requireLogin, async (req, res) => {
       credits,
       term: selectedTerm,
       status,
-      grade: status === 'completed' ? selectedGrade : null
+      grade: status === 'completed' ? selectedGrade : null,
     })
 
     res.status(201).json({
       message: 'Course added successfully',
-      course: studentCourse
+      course: studentCourse,
     })
   } catch (err) {
     if (err.code === 11000) {
@@ -728,11 +713,7 @@ app.patch('/student-courses/:id', requireLogin, async (req, res) => {
   const validStatuses = ['completed', 'in-progress', 'not-started']
   const validGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F']
 
-  if (
-    term === undefined &&
-    status === undefined &&
-    grade === undefined
-  ) {
+  if (term === undefined && status === undefined && grade === undefined) {
     return res.status(400).json({ error: 'No course updates provided' })
   }
 
@@ -741,9 +722,7 @@ app.patch('/student-courses/:id', requireLogin, async (req, res) => {
       (typeof term !== 'string' ||
         !/^(Spring|Summer|Fall) \d{4}$/.test(term.trim()))) ||
     (status !== undefined && !validStatuses.includes(status)) ||
-    (grade !== undefined &&
-      grade !== null &&
-      typeof grade !== 'string')
+    (grade !== undefined && grade !== null && typeof grade !== 'string')
   ) {
     return res.status(400).json({ error: 'Invalid course information' })
   }
@@ -751,7 +730,7 @@ app.patch('/student-courses/:id', requireLogin, async (req, res) => {
   try {
     const studentCourse = await StudentCourse.findOne({
       _id: req.params.id,
-      userId: req.user._id
+      userId: req.user._id,
     }).exec()
 
     if (!studentCourse) {
@@ -759,11 +738,12 @@ app.patch('/student-courses/:id', requireLogin, async (req, res) => {
     }
 
     const newStatus = status ?? studentCourse.status
-    const newGrade = grade === undefined
-      ? studentCourse.grade
-      : typeof grade === 'string'
-        ? grade.trim().toUpperCase()
-        : null
+    const newGrade =
+      grade === undefined
+        ? studentCourse.grade
+        : typeof grade === 'string'
+          ? grade.trim().toUpperCase()
+          : null
 
     if (newStatus === 'completed' && !validGrades.includes(newGrade)) {
       return res.status(400).json({ error: 'Invalid grade' })
@@ -777,7 +757,7 @@ app.patch('/student-courses/:id', requireLogin, async (req, res) => {
 
     res.status(200).json({
       message: 'Course updated successfully',
-      course: studentCourse
+      course: studentCourse,
     })
   } catch (err) {
     if (err.name === 'CastError') {
@@ -795,7 +775,7 @@ app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
 
   if (!Array.isArray(courses) || courses.length === 0) {
     return res.status(400).json({
-      error: 'Please provide course data'
+      error: 'Please provide course data',
     })
   }
 
@@ -812,13 +792,13 @@ app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
       !['major', 'minor', 'other'].includes(course.type)
     ) {
       return res.status(400).json({
-        error: 'Invalid course information'
+        error: 'Invalid course information',
       })
     }
   }
 
-  const majorCourses = courses.filter(course => course.type === 'major')
-  const minorCourses = courses.filter(course => course.type === 'minor')
+  const majorCourses = courses.filter((course) => course.type === 'major')
+  const minorCourses = courses.filter((course) => course.type === 'minor')
 
   const creditsTaken = courses.reduce((sum, course) => sum + course.credits, 0)
 
@@ -826,7 +806,7 @@ app.post('/gpa-overview/calculate', requireLogin, (req, res) => {
     cumulativeGPA: calculateGPA(courses),
     majorGPA: calculateGPA(majorCourses),
     minorGPA: calculateGPA(minorCourses),
-    creditsTaken: creditsTaken
+    creditsTaken: creditsTaken,
   })
 })
 
