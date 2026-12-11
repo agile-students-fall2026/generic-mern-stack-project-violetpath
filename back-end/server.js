@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
 // import the express app
-import server from './app.js'
-import { connectDB } from './db.js'
-import mongoose from 'mongoose'
+import server from "./app.js"
+import { connectDB } from "./db.js"
+import mongoose from "mongoose"
 
 // which port to listen for HTTP(S) requests
-const port = 3000
+const port = process.env.PORT || 3000
 
 let listener
 
@@ -18,7 +18,7 @@ connectDB()
     })
   })
   .catch((err) => {
-    console.error('MongoDB connection failed:', err.message)
+    console.error("MongoDB connection failed:", err.message)
     process.exit(1)
   })
 

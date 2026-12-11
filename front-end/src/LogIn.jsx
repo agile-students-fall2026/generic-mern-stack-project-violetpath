@@ -1,41 +1,40 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useState, useEffect } from 'react'
-import { isLoggedIn, logout } from '../auth'
-import axios from 'axios'
-import './LogIn.css'
+import { Link, useNavigate } from "react-router-dom"
+import { useState, useEffect } from "react"
+import { isLoggedIn, logout } from "../auth"
+import api from "../api"
+import "./LogIn.css"
 
 const LogIn = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
 
   const navigate = useNavigate()
 
   // if the user is already logged in, skip the login page
   useEffect(() => {
     if (isLoggedIn()) {
-      navigate('/')
+      navigate("/")
     } else {
       logout() // clear an expired or broken token, if there is one
     }
   }, [navigate])
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    setError("")
 
     try {
       // send the request to the server api to authenticate
-      const response = await axios.post(
-        'http://localhost:3000/login', {
+      const response = await api.post("/login", {
         email,
         password,
-    })
-      localStorage.setItem('token', response.data.token)
-      localStorage.setItem('email', response.data.email)
-      navigate("/")   
+      })
+      localStorage.setItem("token", response.data.token)
+      localStorage.setItem("email", response.data.email)
+      navigate("/")
     } catch (err) {
-      setError(err.response?.data?.error ?? 'Login failed')
+      setError(err.response?.data?.error ?? "Login failed")
     }
   }
 
@@ -44,7 +43,6 @@ const LogIn = () => {
       <form onSubmit={handleSubmit}>
         <h2>Log In</h2>
         <div className="frame">
-          
           <div className="formField">
             <br />
             <input
@@ -52,7 +50,7 @@ const LogIn = () => {
               type="email"
               placeholder="Email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
@@ -63,7 +61,7 @@ const LogIn = () => {
               type="password"
               placeholder="Password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
@@ -74,12 +72,20 @@ const LogIn = () => {
           )}
 
           <div>
-            <button type="submit" className="button button-primary">Log In</button>
+            <button type="submit" className="button button-primary">
+              Log In
+            </button>
           </div>
         </div>
 
         <div className="auth-links">
-          <button type="button" onClick={() => navigate("/signup")} className="button button-secondary">Sign Up</button>
+          <button
+            type="button"
+            onClick={() => navigate("/signup")}
+            className="button button-secondary"
+          >
+            Sign Up
+          </button>
         </div>
       </form>
     </main>
