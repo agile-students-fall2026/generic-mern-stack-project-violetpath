@@ -2,6 +2,10 @@
 
 VioletPath is a **mobile-friendly web application** designed to help New York University (NYU) students understand their degree progress, plan future coursework, and explore possible GPA outcomes.
 
+## Published Website
+
+https://161.35.191.187/
+
 ## Project Overview
 
 ### What and Why?
@@ -122,17 +126,14 @@ Depending on user feedback, implementation progress, and data availability, futu
 
 The initial release will not attempt automatic enrollment, guaranteed graduation certification, or comprehensive handling of every academic exception.
 
-
-
 ## Team Members
 
-| Nickname | GitHub Profile |
-| --- | --- |
-| ksjoh03 | [ksjoh03](https://github.com/ksjoh03) |
-| gswon | [gswon](https://github.com/gswon) |
+| Nickname  | GitHub Profile                            |
+| --------- | ----------------------------------------- |
+| ksjoh03   | [ksjoh03](https://github.com/ksjoh03)     |
+| gswon     | [gswon](https://github.com/gswon)         |
 | hoorsakrr | [hoorsakrr](https://github.com/hoorsakrr) |
-| elineson | [elineson](https://github.com/elineson) |
-
+| elineson  | [elineson](https://github.com/elineson)   |
 
 ## Project History
 
@@ -153,7 +154,6 @@ This section will be updated with verified build and testing commands once the a
 Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for team collaboration guidelines, development workflow, and contribution requirements.
 
 Our team follows a feature-branch workflow. Changes are developed in separate branches and submitted through Pull Requests for peer review before being merged into the shared repository.
-
 
 ## Additional Resources
 
