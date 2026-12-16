@@ -15,7 +15,7 @@ const SignUp = () => {
 
   // load the list of majors from the database
   useEffect(() => {
-    axios
+    api
       .get('/majors')
       .then((response) => setMajors(response.data.majors))
       .catch(() => setError('Could not load majors'))
